@@ -1,0 +1,266 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = Localizer["Nav_Dashboard"];
+    var isAllStations = Model.TotalStationsCount != 1;
+    var scopeLabel = isAllStations ? Localizer["Dashboard_AllStationsTitle"] : Localizer["Dashboard_StationOverviewTitle"];
+}
+
+@{
+    var isOperator = User.IsInRole(Roles.Operator);
+    var isSuperAdmin = User.IsInRole(Roles.SuperAdministrator);
+    var isTradeOffice = User.IsInRole(Roles.TradeOfficeController);
+    var isAuditor = User.IsInRole(Roles.Auditor);
+    var canSeeReports = isSuperAdmin || isTradeOffice || isAuditor;
+}
+<div class="page-header">
+    <div>
+        <span class="pc-hero-eyebrow"><i class="bi bi-shield-fill-check"></i> @Localizer["Dashboard_CentralSecurityEnforcement"]</span>
+        <h1>@scopeLabel - @Localizer["Nav_Dashboard"]</h1>
+        <p>@Localizer["Dashboard_Subtitle"]</p>
+    </div>
+    @if (isOperator)
+    {
+        <div class="pc-hero-actions">
+            <a class="pc-hero-btn pc-hero-btn-primary" asp-controller="FuelTransactions" asp-action="Search"><i class="bi bi-search"></i> @Localizer["Dashboard_CheckPlate"]</a>
+            <a class="pc-hero-btn pc-hero-btn-success" asp-controller="FuelTransactions" asp-action="Search"><i class="bi bi-fuel-pump-fill"></i> @Localizer["Dashboard_DispatchFuel"]</a>
+        </div>
+    }
+</div>
+
+<form method="get" class="pc-panel mb-4 row g-2 align-items-end">
+    <div class="col-md-2"><label class="form-label">Reporting period</label><select name="period" class="form-select"><option value="custom" selected="@(Model.Period=="custom")">Custom</option><option value="daily" selected="@(Model.Period=="daily")">Daily</option><option value="weekly" selected="@(Model.Period=="weekly")">Weekly</option><option value="monthly" selected="@(Model.Period=="monthly")">Monthly</option></select></div>
+    <div class="col-md-2"><label class="form-label">From</label><input type="date" name="from" value="@Model.FromDate.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label">To</label><input type="date" name="to" value="@Model.ToDate.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label">Station</label><select name="stationId" class="form-select"><option value="">All assigned stations</option>@foreach(var s in Model.FilterStations){<option value="@s.Id" selected="@(Model.FilterStationId==s.Id)">@s.Name</option>}</select></div>
+    <div class="col-md-2"><label class="form-label">Fuel</label><select name="fuelTypeId" class="form-select"><option value="">All fuel types</option>@foreach(var f in Model.FilterFuelTypes){<option value="@f.Id" selected="@(Model.FilterFuelTypeId==f.Id)">@f.Name</option>}</select></div>
+    <div class="col-md-2"><label class="form-label">Vehicle category</label><select name="vehicleCategoryId" class="form-select"><option value="">All categories</option>@foreach(var c in Model.FilterVehicleCategories){<option value="@c.Id" selected="@(Model.FilterVehicleCategoryId==c.Id)">@c.Name</option>}</select></div>
+    <div class="col-md-2"><button class="btn btn-primary">Apply filters</button></div>
+</form>
+<div class="row g-3 mb-3">
+<div class="col-sm-6 col-xl-3"><div class="pc-stat-card"><div><div class="pc-stat-label">Fuel received</div><div class="pc-stat-value">@Model.TotalFuelReceived.ToString("N0") L</div><div class="pc-stat-sub">Selected date range</div></div><div class="pc-stat-icon indigo"><i class="bi bi-box-arrow-in-down"></i></div></div></div>
+<div class="col-sm-6 col-xl-3"><div class="pc-stat-card"><div><div class="pc-stat-label">Fuel dispensed</div><div class="pc-stat-value">@Model.TotalFuelDispensed.ToString("N0") L</div><div class="pc-stat-sub">Selected date range</div></div><div class="pc-stat-icon green"><i class="bi bi-fuel-pump-fill"></i></div></div></div>
+<div class="col-sm-6 col-xl-3"><div class="pc-stat-card"><div><div class="pc-stat-label">Current stock</div><div class="pc-stat-value">@Model.TotalFuelRemaining.ToString("N0") L</div><div class="pc-stat-sub">Remaining in visible tanks</div></div><div class="pc-stat-icon purple"><i class="bi bi-database-fill"></i></div></div></div>
+<div class="col-sm-6 col-xl-3"><div class="pc-stat-card"><div><div class="pc-stat-label">Eligible vehicles</div><div class="pc-stat-value">@Model.EligibleVehiclesCount / @Model.TotalVehiclesRegistered</div><div class="pc-stat-sub">@Model.RestrictedVehiclesCount restricted</div></div><div class="pc-stat-icon orange"><i class="bi bi-car-front-fill"></i></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+<div class="col-sm-6 col-xl-3"><div class="pc-stat-card accent accent-yellow"><div class="pc-stat-label">Overrides pending</div><div class="pc-stat-value">@Model.PendingOverridesCount</div></div></div>
+<div class="col-sm-6 col-xl-3"><div class="pc-stat-card accent accent-green"><div class="pc-stat-label">Overrides approved</div><div class="pc-stat-value">@Model.ApprovedOverridesCount</div></div></div>
+<div class="col-sm-6 col-xl-3"><div class="pc-stat-card accent accent-red"><div class="pc-stat-label">Overrides rejected</div><div class="pc-stat-value">@Model.RejectedOverridesCount</div></div></div>
+<div class="col-sm-6 col-xl-3"><div class="pc-stat-card accent accent-orange"><div class="pc-stat-label">Restricted vehicles</div><div class="pc-stat-value">@Model.RestrictedVehiclesCount</div></div></div>
+</div>
+<div class="row g-3 mb-3"><div class="col-lg-8"><div class="pc-panel"><h5>Station &amp; fuel stock summary</h5><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Station</th><th>Fuel</th><th>Received (range)</th><th>Dispensed (range)</th><th>Remaining</th><th>Transactions</th></tr></thead><tbody>@foreach(var r in Model.StationFuelRows){<tr><td>@r.StationName</td><td>@r.FuelTypeName</td><td>@r.Received.ToString("N0")</td><td>@r.Dispensed.ToString("N0")</td><td>@r.Remaining.ToString("N0")</td><td>@r.Transactions</td></tr>}</tbody></table></div></div></div><div class="col-lg-4"><div class="pc-panel"><h5>Vehicles by category</h5>@foreach(var c in Model.CategoryCounts){<div class="d-flex justify-content-between border-bottom py-2"><span>@c.CategoryName</span><strong>@c.Vehicles</strong></div>}</div></div></div>
+<div class="row g-3 mb-3"><div class="col-md-6"><div class="pc-stat-card"><div><div class="pc-stat-label">Service charges collected</div><div class="pc-stat-value">@Model.ServiceChargesCollectedInRange.ToString("N2")</div><div class="pc-stat-sub">Completed transactions in selected date range</div></div><div class="pc-stat-icon indigo"><i class="bi bi-cash-stack"></i></div></div></div><div class="col-md-6"><div class="pc-stat-card"><div><div class="pc-stat-label">Tax collected</div><div class="pc-stat-value">@Model.TaxesCollectedInRange.ToString("N2")</div><div class="pc-stat-sub">Completed transactions in selected date range</div></div><div class="pc-stat-icon green"><i class="bi bi-receipt"></i></div></div></div><div class="col-12"><a class="btn btn-sm btn-outline-primary" asp-controller="FinancialMonitoring" asp-action="Index">Open service charge &amp; tax monitoring report</a></div></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="pc-stat-card">
+            <div>
+                <div class="pc-stat-label">@Localizer["Dashboard_TodaysRevenue"]</div>
+                <div class="pc-stat-value">@Model.TodaysSalesRevenue.ToString("C")</div>
+                <div class="pc-stat-sub text-success"><i class="bi bi-arrow-up-right"></i> @Model.TodaysSalesVolume.ToString("0.##") @Localizer["Dashboard_LitersDispensed"]</div>
+            </div>
+            <div class="pc-stat-icon green"><i class="bi bi-cash-coin"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="pc-stat-card">
+            <div>
+                <div class="pc-stat-label">@Localizer["Dashboard_RefillGuard"]</div>
+                <div class="pc-stat-value text-danger">@Model.BlockedVehiclesCount @Localizer["Dashboard_Blocked"]</div>
+                <div class="pc-stat-sub"><i class="bi bi-lock-fill"></i> @Localizer["Dashboard_OutOfRegistered", Model.TotalVehiclesRegistered]</div>
+            </div>
+            <div class="pc-stat-icon red"><i class="bi bi-shield-fill-exclamation"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="pc-stat-card">
+            <div>
+                <div class="pc-stat-label">@Localizer["Dashboard_PendingOverrides"]</div>
+                <div class="pc-stat-value">@Model.PendingOverridesCount @Localizer["Dashboard_Requests"]</div>
+                <div class="pc-stat-sub"><i class="bi bi-clock-history"></i> @Localizer["Dashboard_ManagerReviewQueue"]</div>
+            </div>
+            <div class="pc-stat-icon orange"><i class="bi bi-key-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="pc-stat-card">
+            <div>
+                <div class="pc-stat-label">@Localizer["Dashboard_StationsNetwork"]</div>
+                <div class="pc-stat-value">@Model.ActiveStationsCount / @Model.TotalStationsCount @Localizer["Dashboard_Online"]</div>
+                <div class="pc-stat-sub"><i class="bi bi-diagram-3-fill"></i> @Model.ActiveStationsCount @Localizer["Dashboard_ActiveStations"]</div>
+            </div>
+            <div class="pc-stat-icon indigo"><i class="bi bi-building"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-8">
+        <div class="pc-panel h-100">
+            <div class="pc-panel-header">
+                <div class="pc-panel-title"><i class="bi bi-graph-up"></i> @Localizer["Dashboard_DailySales"]</div>
+                @if (canSeeReports)
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Reports" asp-action="Index">View Report</a>
+                }
+            </div>
+            <canvas id="salesChart" height="110"></canvas>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="pc-panel h-100">
+            <div class="pc-panel-header">
+                <div class="pc-panel-title"><i class="bi bi-lightning-charge"></i> Quick Actions</div>
+            </div>
+            <div class="quick-actions">
+                @if (isTradeOffice)
+                {
+                    <a class="btn btn-outline-primary" asp-controller="Override" asp-action="SearchVehicle"><i class="bi bi-plus-square"></i> New Override Request</a>
+                    <a class="btn btn-outline-success" asp-controller="Override" asp-action="MyRequests"><i class="bi bi-card-checklist"></i> My Override Requests</a>
+                    <a class="btn btn-outline-warning" asp-controller="Inventory" asp-action="RecordDelivery"><i class="bi bi-truck"></i> Record Fuel Delivery</a>
+                    <a class="btn btn-outline-secondary" asp-controller="Stations" asp-action="Create"><i class="bi bi-building-add"></i> Register Station</a>
+                    <a class="btn btn-outline-info" asp-controller="Reports" asp-action="Index"><i class="bi bi-bar-chart-fill"></i> Refill Reports</a>
+                }
+                @if (isSuperAdmin)
+                {
+                    <a class="btn btn-outline-primary" asp-controller="Override" asp-action="Pending"><i class="bi bi-patch-check-fill"></i> Override Approvals (@Model.PendingOverridesCount)</a>
+                    <a class="btn btn-outline-success" asp-controller="Stations" asp-action="Create"><i class="bi bi-building-add"></i> Register Station</a>
+                    <a class="btn btn-outline-warning" asp-controller="Vehicles" asp-action="Index"><i class="bi bi-car-front-fill"></i> Vehicle Registry</a>
+                    <a class="btn btn-outline-secondary" asp-controller="Users" asp-action="Index"><i class="bi bi-person-badge-fill"></i> Manage Users</a>
+                    <a class="btn btn-outline-info" asp-controller="Reports" asp-action="Index"><i class="bi bi-bar-chart-fill"></i> Refill Reports</a>
+                    <a class="btn btn-outline-dark" asp-controller="Audit" asp-action="Index"><i class="bi bi-journal-text"></i> Audit Logs</a>
+                }
+                @if (isOperator)
+                {
+                    <a class="btn btn-outline-primary" asp-controller="FuelTransactions" asp-action="Search"><i class="bi bi-fuel-pump-fill"></i> Fuel Sales (POS)</a>
+                    <a class="btn btn-outline-success" asp-controller="FuelTransactions" asp-action="Index"><i class="bi bi-clock-history"></i> Transaction History</a>
+                    <a class="btn btn-outline-warning" asp-controller="Vehicles" asp-action="Index"><i class="bi bi-car-front-fill"></i> Vehicle Registry</a>
+                    <a class="btn btn-outline-secondary" asp-controller="Invoices" asp-action="Index"><i class="bi bi-receipt-cutoff"></i> Billing History</a>
+                }
+                @if (isAuditor)
+                {
+                    <a class="btn btn-outline-primary" asp-controller="Audit" asp-action="Index"><i class="bi bi-journal-text"></i> Audit Logs</a>
+                    <a class="btn btn-outline-success" asp-controller="Override" asp-action="History"><i class="bi bi-clock-history"></i> Override History</a>
+                    <a class="btn btn-outline-info" asp-controller="Reports" asp-action="Index"><i class="bi bi-bar-chart-fill"></i> Refill Reports</a>
+                }
+                <a class="btn btn-outline-dark" asp-controller="Notifications" asp-action="Index"><i class="bi bi-bell"></i> Notifications</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="pc-panel h-100">
+            <div class="pc-panel-header">
+                <div class="pc-panel-title"><i class="bi bi-database-fill text-success"></i> @Localizer["Dashboard_TankTelemetry"]</div>
+                <a class="pc-panel-link" asp-controller="Inventory" asp-action="Index">@Localizer["Dashboard_ManageTanks"] &rarr;</a>
+            </div>
+
+            @if (!Model.TankLevels.Any())
+            {
+                <p class="text-muted small">@Localizer["Dashboard_NoTanks"]</p>
+            }
+
+            @foreach (var t in Model.TankLevels)
+            {
+                var pct = t.Capacity > 0 ? (double)(t.CurrentLevel / t.Capacity * 100) : 0;
+                var barClass = t.IsCritical ? "danger" : t.IsLow ? "warning" : "";
+                var pillClass = t.IsCritical ? "crit" : t.IsLow ? "warn" : "ok";
+                var pillText = t.IsCritical ? Localizer["Status_Critical"] : t.IsLow ? Localizer["Status_Low"] : Localizer["Status_Normal"];
+                <div class="pc-tank-row">
+                    <div class="d-flex justify-content-between">
+                        <span class="pc-tank-name">@t.TankCode (@t.StationName) (@t.FuelType)</span>
+                        <span class="pc-tank-level">@t.CurrentLevel.ToString("N0") / @t.Capacity.ToString("N0") L</span>
+                    </div>
+                    <div class="pc-progress">
+                        <div class="pc-progress-fill @barClass" style="width: @(Math.Min(100, pct).ToString("0.#"))%"></div>
+                    </div>
+                    <span class="pc-status-pill @pillClass">@pct.ToString("0.0")% @pillText</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="pc-panel h-100">
+            <div class="pc-panel-header">
+                <div class="pc-panel-title"><i class="bi bi-tag-fill text-primary"></i> @Localizer["Dashboard_PricingBoard"]</div>
+                <a class="pc-panel-link" asp-controller="Prices" asp-action="Index">@Localizer["Dashboard_ManagePrices"] &rarr;</a>
+            </div>
+
+            @if (Model.PricingStationCount > 1)
+            {
+                <p class="text-muted small mb-3">@Localizer["Dashboard_ReferencePriceNote", Model.PricingStationCount]</p>
+            }
+
+            <div class="row g-2">
+                @foreach (var p in Model.FuelPrices)
+                {
+                    <div class="col-6">
+                        <div class="pc-price-card">
+                            <div class="pc-price-name">@p.FuelTypeName</div>
+                            <div class="pc-price-value">@p.Price.ToString("0.000")</div>
+                            <div class="pc-price-unit">@Localizer["Dashboard_PerLitre"]</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-12">
+        <div class="pc-panel">
+            <div class="pc-panel-header">
+                <div class="pc-panel-title"><i class="bi bi-receipt-cutoff"></i> @Localizer["Dashboard_RecentTransactions"]</div>
+                @if (isOperator || isSuperAdmin)
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="FuelTransactions" asp-action="Index">View Queue</a>
+                }
+            </div>
+            @if (!Model.RecentTransactions.Any())
+            {
+                <div class="empty-state"><i class="bi bi-calendar-x"></i>No transactions recorded yet.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>@Localizer["Table_Plate"]</th><th>@Localizer["Table_Station"]</th><th>@Localizer["Table_Amount"]</th></tr></thead>
+                        <tbody>
+                        @foreach (var t in Model.RecentTransactions)
+                        {
+                            <tr>
+                                <td class="mono">@t.Vehicle?.PlateNumber</td>
+                                <td>@t.Station?.Name</td>
+                                <td>@t.Total.ToString("C")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const ctx = document.getElementById('salesChart');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartLabels)),
+                datasets: [{
+                    label: 'Revenue',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartRevenue)),
+                    backgroundColor: 'rgba(13,110,253,0.70)',
+                    borderRadius: 6
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#eef0f3' } }, x: { grid: { display: false } } } }
+        });
+    </script>
+}

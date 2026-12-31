@@ -1,0 +1,30 @@
+@model List<OverrideRequest>
+@{
+    ViewData["Title"] = "Override History";
+}
+<div class="page-header"><div><h1 class="h3 mb-1">Override Request History</h1><p class="mb-0">Recorded request lifecycle and decision outcomes.</p></div></div>
+<div class="table-responsive card">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Reference</th><th>Vehicle</th><th>Reason</th><th>Status</th><th>Submitted</th><th>Super Admin remarks</th><th>Document</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            var statusText = r.Status == OverrideStatus.Pending ? "Pending Approval" : r.Status.ToString();
+            var badge = r.Status == OverrideStatus.Approved ? "success" : r.Status == OverrideStatus.Rejected ? "danger" : r.Status == OverrideStatus.Pending ? "warning" : r.Status == OverrideStatus.Draft ? "secondary" : "dark";
+            <tr>
+                <td class="mono fw-semibold">@r.RequestReferenceNumber</td>
+                <td class="mono">@(r.RegistrationNumberSnapshot ?? r.Vehicle?.PlateNumber)</td>
+                <td><strong>@r.Reason</strong><div class="small text-muted">@r.DetailedJustification</div></td>
+                <td><span class="badge text-bg-@badge">@statusText</span></td>
+                <td>@((r.SubmittedAt ?? r.RequestedAt).ToString("yyyy-MM-dd HH:mm")) UTC</td>
+                <td>@(string.IsNullOrWhiteSpace(r.ReviewNotes) ? "—" : r.ReviewNotes)</td>
+                <td>
+                    @if (r.Status == OverrideStatus.Approved){<a asp-action="AuthorizationDocument" asp-route-id="@r.Id">Authorization PDF</a>}
+                    else if (r.Status == OverrideStatus.Rejected){<a asp-action="PrintApproval" asp-route-id="@r.Id">Decision document</a>}
+                    else{<a asp-action="PrintRequest" asp-route-id="@r.Id">Request document</a>}
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

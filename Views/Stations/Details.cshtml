@@ -1,0 +1,326 @@
+@* @model Station
+@{
+    ViewData["Title"] = Model.Name;
+    var apiKey = ViewBag.GoogleMapsApiKey as string;
+}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h2>@Model.Name</h2>
+        <p class="text-muted">@Model.Address @Model.Phone</p>
+    </div>
+    @if (User.IsInRole(Roles.SuperAdministrator) || User.IsInRole(Roles.TradeOfficeController)) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Edit Station</a> }
+</div>
+
+<div class="row g-4 mb-1">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0"><i class="bi bi-geo-alt-fill text-danger"></i> Location</h5>
+                    @{
+                        var latStr = Model.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        var lngStr = Model.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    }
+                    @if (Model.HasCoordinates)
+                    {
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener"
+                               href="https://www.google.com/maps/dir/?api=1&destination=@latStr,@lngStr">
+                                <i class="bi bi-signpost-2-fill"></i> Get Directions
+                            </a>
+                            <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener"
+                               href="https://www.google.com/maps/search/?api=1&query=@latStr,@lngStr">
+                                <i class="bi bi-box-arrow-up-right"></i> Open in Google Maps
+                            </a>
+                        </div>
+                    }
+                </div>
+
+                @if (!Model.HasCoordinates)
+                {
+                    <p class="text-muted small mb-0">
+                        No coordinates set for this station yet. @if (User.IsInRole(Roles.SuperAdministrator) || User.IsInRole(Roles.TradeOfficeController)) { <a asp-action="Edit" asp-route-id="@Model.Id">Edit the station</a> to pick its location on the map. }
+                    </p>
+                }
+                else if (string.IsNullOrWhiteSpace(apiKey))
+                {
+                    <div class="alert alert-warning small mb-0">
+                        Coordinates are saved (@Model.Latitude, @Model.Longitude) but Google Maps isn't configured —
+                        set <code>GoogleMaps:ApiKey</code> in <code>appsettings.json</code> to display the map here.
+                    </div>
+                }
+                else
+                {
+                    <div id="stationViewerMap" style="height: 320px; border-radius: 10px; border: 1px solid var(--pc-border);"></div>
+                    <script src="~/js/station-map.js"></script>
+                    <script src="https://maps.googleapis.com/maps/api/js?key=@apiKey&callback=__initStationViewer" async defer></script>
+                    <script>
+                        function __initStationViewer() {
+                            initStationViewerMap(
+                                'stationViewerMap',
+                                @Model.Latitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                                @Model.Longitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                                @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Name)));
+                        }
+                    </script>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5>Tanks</h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Code</th><th>Fuel</th><th>Level / Capacity</th></tr></thead>
+                    <tbody>
+                    @foreach (var t in Model.Tanks)
+                    {
+                        <tr class="@(t.IsBelowThreshold ? "table-danger" : "")">
+                            <td>@t.TankCode</td>
+                            <td>@t.FuelType?.Name</td>
+                            <td>@t.CurrentLevel / @t.Capacity</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+
+                @if (User.IsInRole(Roles.SuperAdministrator)) { <form asp-action="AddTank" method="post" class="row g-2 mt-2" data-confirm="create" data-confirm-title="Add tank?" data-confirm-message="Do you want to add this tank to the station?" data-confirm-button="Yes, add tank">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="stationId" value="@Model.Id" />
+                    <div class="col-4">
+                        <input type="text" name="tankCode" class="form-control form-control-sm" placeholder="Tank code" required />
+                    </div>
+                    <div class="col-4">
+                        <select name="fuelTypeId" class="form-select form-select-sm" required>
+                            @foreach (var f in ViewBag.FuelTypes ?? new List<FuelType>())
+                            {
+                                <option value="@f.Id">@f.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-3">
+                        <input type="number" step="0.01" name="capacity" class="form-control form-control-sm" placeholder="Capacity" required />
+                    </div>
+                    <div class="col-1">
+                        <button class="btn btn-sm btn-primary">+</button>
+                    </div>
+                </form> }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5>Despensors</h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Code</th><th>Tank</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach (var p in Model.Pumps)
+                    {
+                        <tr>
+                            <td>@p.PumpCode</td>
+                            <td>@p.Tank?.TankCode</td>
+                            <td>@(p.IsOperational ? "Operational" : "Down")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+
+                @if (User.IsInRole(Roles.SuperAdministrator)) { <form asp-action="AddDespensor" method="post" class="row g-2 mt-2" data-confirm="create" data-confirm-title="Add dispenser?" data-confirm-message="Do you want to add this dispenser to the station?" data-confirm-button="Yes, add dispenser">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="stationId" value="@Model.Id" />
+                    <div class="col-5">
+                        <input type="text" name="despensorCode" class="form-control form-control-sm" placeholder="Despensor code" required />
+                    </div>
+                    <div class="col-5">
+                        <select name="tankId" class="form-select form-select-sm" required>
+                            @foreach (var t in Model.Tanks)
+                            {
+                                <option value="@t.Id">@t.TankCode</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-2">
+                        <button class="btn btn-sm btn-primary">+</button>
+                    </div>
+                </form> }
+            </div>
+        </div>
+    </div>
+</div> *@
+
+@model Station
+@{
+    ViewData["Title"] = Model.Name;
+    var apiKey = ViewBag.GoogleMapsApiKey as string;
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h2>@Model.Name</h2>
+        <p class="text-muted">@Model.Address @Model.Phone</p>
+    </div>
+    @if (User.IsInRole(Roles.SuperAdministrator) || User.IsInRole(Roles.TradeOfficeController))
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Edit Station</a>
+    }
+</div>
+
+<div class="row g-4 mb-1">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0"><i class="bi bi-geo-alt-fill text-danger"></i> Location</h5>
+                    @{
+                        var latStr = Model.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        var lngStr = Model.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    }
+                    @if (Model.HasCoordinates)
+                    {
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener"
+                               href="https://www.google.com/maps/dir/?api=1&destination=@latStr,@lngStr">
+                                <i class="bi bi-signpost-2-fill"></i> Get Directions
+                            </a>
+                            <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener"
+                               href="https://www.google.com/maps/search/?api=1&query=@latStr,@lngStr">
+                                <i class="bi bi-box-arrow-up-right"></i> Open in Google Maps
+                            </a>
+                        </div>
+                    }
+                </div>
+
+                @if (!Model.HasCoordinates)
+                {
+                    <p class="text-muted small mb-0">
+                        No coordinates set for this station yet.
+                        @if (User.IsInRole(Roles.SuperAdministrator) || User.IsInRole(Roles.TradeOfficeController))
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.Id">Edit the station</a> @:to pick its location on the map.
+                        }
+                    </p>
+                }
+                else if (string.IsNullOrWhiteSpace(apiKey))
+                {
+                    <div class="alert alert-warning small mb-0">
+                        Coordinates are saved (@Model.Latitude, @Model.Longitude) but Google Maps isn't configured —
+                        set <code>GoogleMaps:ApiKey</code> in <code>appsettings.json</code> to display the map here.
+                    </div>
+                }
+                else
+                {
+                    <div id="stationViewerMap" style="height: 320px; border-radius: 10px; border: 1px solid var(--pc-border);"></div>
+                    <script src="~/js/station-map.js"></script>
+                    <script src="https://maps.googleapis.com/maps/api/js?key=@apiKey&callback=__initStationViewer" async defer></script>
+                    <script>
+                        function __initStationViewer() {
+                            var latitude = @Model.Latitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                            var longitude = @Model.Longitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                            var stationName = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Name));
+
+                            // Cast window as any to safely bypass TypeScript IDE checks
+                            (window as any).initStationViewerMap('stationViewerMap', latitude, longitude, stationName);
+                        }
+                    </script>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5>Tanks</h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Code</th><th>Fuel</th><th>Level / Capacity</th></tr></thead>
+                    <tbody>
+                        @foreach (var t in Model.Tanks)
+                        {
+                            <tr class="@(t.IsBelowThreshold ? "table-danger" : "")">
+                                <td>@t.TankCode</td>
+                                <td>@t.FuelType?.Name</td>
+                                <td>@t.CurrentLevel / @t.Capacity</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @if (User.IsInRole(Roles.SuperAdministrator))
+                {
+                    <form asp-action="AddTank" method="post" class="row g-2 mt-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="stationId" value="@Model.Id" />
+                        <div class="col-4">
+                            <input type="text" name="tankCode" class="form-control form-control-sm" placeholder="Tank code" required />
+                        </div>
+                        <div class="col-4">
+                            <select name="fuelTypeId" class="form-select form-select-sm" required>
+                                @foreach (var f in ViewBag.FuelTypes ?? new List<FuelType>())
+                                {
+                                    <option value="@f.Id">@f.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-3">
+                            <input type="number" step="0.01" name="capacity" class="form-control form-control-sm" placeholder="Capacity" required />
+                        </div>
+                        <div class="col-1">
+                            <button class="btn btn-sm btn-primary">+</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5>Despensors</h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Code</th><th>Tank</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.Pumps)
+                        {
+                            <tr>
+                                <td>@p.PumpCode</td>
+                                <td>@p.Tank?.TankCode</td>
+                                <td>@(p.IsOperational ? "Operational" : "Down")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @if (User.IsInRole(Roles.SuperAdministrator))
+                {
+                    <form asp-action="AddDespensor" method="post" class="row g-2 mt-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="stationId" value="@Model.Id" />
+                        <div class="col-5">
+                            <input type="text" name="despensorCode" class="form-control form-control-sm" placeholder="Despensor code" required />
+                        </div>
+                        <div class="col-5">
+                            <select name="tankId" class="form-select form-select-sm" required>
+                                @foreach (var t in Model.Tanks)
+                                {
+                                    <option value="@t.Id">@t.TankCode</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-2">
+                            <button class="btn btn-sm btn-primary">+</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

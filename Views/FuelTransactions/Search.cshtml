@@ -1,0 +1,161 @@
+@model PlateSearchViewModel
+@{
+    ViewData["Title"] = "Fuel Sale — Plate Lookup";
+}
+<h2>Fuel Sale</h2>
+<p class="text-muted">Enter the vehicle's plate number to check its fuel refill eligibility.</p>
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Search" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+            <div class="mb-3">
+                <label asp-for="PlateNumber" class="form-label"></label>
+                <input asp-for="PlateNumber" class="form-control form-control-lg" autofocus placeholder="e.g. ABC-1234" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100">Check Eligibility</button>
+        </form>
+
+        @* If the search returned "not found", show inline quick-register panel *@
+        @if (TempData["ShowRegisterPanel"] is true || ViewBag.ShowRegisterPanel == true)
+        {
+            <div class="alert alert-warning mt-3 mb-0">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                Vehicle <strong>@ViewBag.NotFoundPlate</strong> is not registered.
+                Use the form below to register it now and immediately proceed to fuelling.
+            </div>
+        }
+    </div>
+</div>
+
+@* Quick-register panel — shown only when the operator searches for an unknown plate *@
+@if (ViewBag.ShowRegisterPanel == true)
+{
+    <div class="row mt-4">
+        <div class="col-md-7">
+            <div class="pc-panel">
+                <div class="pc-panel-header mb-3">
+                    <div class="pc-panel-title">
+                        <i class="bi bi-car-front-fill text-primary"></i>
+                        Register New Vehicle
+                    </div>
+                    <span class="badge bg-warning text-dark">Quick Registration</span>
+                </div>
+
+                <form asp-controller="FuelTransactions" asp-action="RegisterVehicle" method="post" data-confirm="create" data-confirm-title="Register vehicle?" data-confirm-message="Do you want to register vehicle {subject}?" data-confirm-button="Yes, register" data-confirm-subject="@ViewBag.NotFoundPlate">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ReturnPlate" value="@ViewBag.NotFoundPlate" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="qr_PlateNumber">Plate Number <span class="text-danger">*</span></label>
+                            <input type="text" id="qr_PlateNumber" name="PlateNumber"
+                                   class="form-control" required maxlength="20"
+                                   value="@ViewBag.NotFoundPlate" readonly />
+                            <div class="form-text text-muted">Pre-filled from your search</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="qr_OwnerName">Owner / Organization Name <span class="text-danger">*</span></label>
+                            <input type="text" id="qr_OwnerName" name="OwnerName"
+                                   class="form-control" required maxlength="150" placeholder="e.g. John Doe" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="qr_Organization">Organization</label>
+                            <input type="text" id="qr_Organization" name="Organization"
+                                   class="form-control" maxlength="150" placeholder="e.g. Ministry of Transport" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="qr_VehicleType">Vehicle Type</label>
+                            <input type="text" id="qr_VehicleType" name="VehicleType"
+                                   class="form-control" maxlength="100" placeholder="e.g. Truck, Sedan, Generator" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="qr_VehicleCategoryId">Vehicle Category <span class="text-danger">*</span></label>
+                            <select id="qr_VehicleCategoryId" name="VehicleCategoryId" class="form-select" required>
+                                <option value="">-- Select active category --</option>
+                                @foreach (var c in (List<GasStationSystem.Models.VehicleCategory>)ViewBag.VehicleCategories)
+                                {
+                                    <option value="@c.Id" data-hours="@c.RestrictionDurationHours">@c.Name (@c.RestrictionDurationHours hours)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="qr_RestrictionDuration">Fuel Eligibility / Restriction Plan</label>
+                            @if (User.IsInRole(GasStationSystem.Models.Roles.SuperAdministrator))
+                            {
+                                <select id="qr_RestrictionDuration" name="CustomRestrictionDurationHours" class="form-select">
+                                    <option value="24">24 hours</option><option value="48">48 hours</option><option value="72">72 hours</option><option value="168">1 week (7 days)</option><option value="336">2 weeks (14 days)</option><option value="360">15 days</option>
+                                </select>
+                                <div class="form-text">Super Admin may set a vehicle-specific plan. Leave it at the category default to follow future category rule changes.</div>
+                            }
+                            else
+                            {
+                                <input id="qr_RestrictionDuration" class="form-control" value="Select a category" readonly />
+                                <div class="form-text">The category's configured duration is applied automatically.</div>
+                            }
+                            <div class="form-text" id="qr_RestrictionDurationHint" aria-live="polite"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="qr_FuelTypeId">Fuel Type <span class="text-danger">*</span></label>
+                            <select id="qr_FuelTypeId" name="FuelTypeId" class="form-select" required>
+                                <option value="">-- Select --</option>
+                                @foreach (var f in (List<GasStationSystem.Models.FuelType>)ViewBag.FuelTypes)
+                                {
+                                    <option value="@f.Id">@f.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="qr_MaximumFuelLimit">Max Fuel Limit (Litres) <span class="text-danger">*</span></label>
+                            <input type="number" id="qr_MaximumFuelLimit" name="MaximumFuelLimit"
+                                   class="form-control" step="0.01" min="0.01" max="9999999999999999.99" required placeholder="e.g. 80"
+                                   aria-describedby="qr_MaximumFuelLimitHint" />
+                            <div class="form-text" id="qr_MaximumFuelLimitHint">Required; enter a value greater than 0 liters.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="qr_RegistrationDate">Registration Date</label>
+                            <input type="text" id="qr_RegistrationDate" class="form-control" value="@DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm") UTC" readonly />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="qr_Remarks">Remarks</label>
+                            <textarea id="qr_Remarks" name="Remarks" class="form-control" maxlength="500" rows="2" placeholder="Optional notes"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="qr_FaydaNumber">National ID (Fayda Number)</label>
+                            <input type="text" id="qr_FaydaNumber" name="FaydaNumber" class="form-control" maxlength="32" autocomplete="off" pattern="[A-Za-z0-9-]{8,32}" />
+                            <div class="form-text">Stored encrypted; only administrators can view it later.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-person-plus-fill me-1"></i> Register &amp; Proceed to Fuel Sale
+                        </button>
+                        <a asp-action="Search" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                    <script>
+                        (function () {
+                            const category = document.getElementById('qr_VehicleCategoryId');
+                            const plan = document.getElementById('qr_RestrictionDuration');
+                            const hint = document.getElementById('qr_RestrictionDurationHint');
+                            if (!category || !plan) return;
+                            category.addEventListener('change', function () {
+                                const option = category.options[category.selectedIndex];
+                                const hours = option ? option.dataset.hours : '';
+                                if (!hours) { if (plan.tagName === 'SELECT') plan.value = ''; else plan.value = 'Select a category'; hint.textContent = ''; return; }
+                                const days = Number(hours) / 24;
+                                const label = Number(hours) >= 168 && Number(hours) % 24 === 0 ? `${days} day(s) (${hours} hours)` : `${hours} hours`;
+                                if (plan.tagName === 'SELECT') plan.value = hours;
+                                else plan.value = label;
+                                hint.textContent = `Category default: ${label}`;
+                            });
+                        })();
+                    </script>
+                </form>
+            </div>
+        </div>
+    </div>
+}

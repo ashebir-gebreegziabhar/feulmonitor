@@ -1,0 +1,79 @@
+@* @model CreateTradeOfficeControllerViewModel
+@{ ViewData["Title"] = "Create Trade Office Controller"; }
+<h2>Create Trade Office Controller</h2><p>Controllers can approve override requests only for the assigned station(s).</p>
+<form asp-action="CreateTradeOfficeController" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div>@Html.AntiForgeryToken()<div class="row g-3">
+<div class="col-md-6"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control"/><span asp-validation-for="FullName" class="text-danger"></span></div>
+<div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control"/><span asp-validation-for="Email" class="text-danger"></span></div>
+<div class="col-md-6"><label asp-for="Username" class="form-label"></label><input asp-for="Username" class="form-control"/><span asp-validation-for="Username" class="text-danger"></span></div>
+<div class="col-md-6"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control"/><span asp-validation-for="Password" class="text-danger"></span></div>
+<div class="col-md-6"><label asp-for="PhoneNumber" class="form-label"></label><input asp-for="PhoneNumber" class="form-control"/></div>
+<div class="col-md-6"><label asp-for="PrimaryStationId" class="form-label">Approval station</label><select asp-for="PrimaryStationId" class="form-select"><option value="">Choose assigned station</option>@foreach(var s in Model.Stations){<option value="@s.Id">@s.Name</option>}</select><span asp-validation-for="PrimaryStationId" class="text-danger"></span></div>
+</div><button class="btn btn-primary mt-4">Create controller account</button></form> *@
+@model CreateTradeOfficeControllerViewModel
+@{
+    ViewData["Title"] = "Create Trade Office Controller";
+}
+
+<h2>Create Trade Office Controller</h2>
+<p>Controllers can approve override requests only for the assigned station(s).</p>
+
+<form asp-action="CreateTradeOfficeController" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    @Html.AntiForgeryToken()
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" id="emailInput" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        @* <div class="col-md-6">
+            <label asp-for="Username" class="form-label"></label>
+            <input asp-for="Username" id="usernameInput" class="form-control" autocomplete="off" disabled />
+            <span asp-validation-for="Username" class="text-danger"></span>
+        </div> *@
+        <div class="col-md-4">
+            <label asp-for="Username" class="form-label"></label>
+            <input asp-for="Username" id="usernameInput" class="form-control bg-light" autocomplete="off" readonly />
+            <span asp-validation-for="Username" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="PhoneNumber" class="form-label"></label>
+            <input asp-for="PhoneNumber" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="PrimaryStationId" class="form-label">Approval station</label>
+            <select asp-for="PrimaryStationId" class="form-select">
+                <option value="">Choose assigned station</option>
+                @foreach (var s in Model.Stations)
+                {
+                    <option value="@s.Id">@s.Name</option>
+                }
+            </select>
+            <span asp-validation-for="PrimaryStationId" class="text-danger"></span>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-4">Create controller account</button>
+</form>
+
+@section Scripts {
+    <script>
+        const emailInput = document.getElementById('emailInput');
+        const usernameInput = document.getElementById('usernameInput');
+
+        emailInput.addEventListener('input', function() {
+            usernameInput.value = emailInput.value;
+        });
+    </script>
+}

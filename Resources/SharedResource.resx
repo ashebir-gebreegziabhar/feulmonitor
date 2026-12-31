@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Brand / shell -->
+  <data name="Brand_Name"><value>PetroCore</value></data>
+  <data name="Brand_Subtitle"><value>3-Day Refill Guard</value></data>
+  <data name="Brand_Tagline"><value>Centralized ASP.NET Core MVC Web Solution</value></data>
+  <data name="Footer_Engine"><value>72-Hour Refill Restriction Engine Active</value></data>
+
+  <!-- Navigation: top-level -->
+  <data name="Nav_Dashboard"><value>Dashboard</value></data>
+  <data name="Nav_Operations"><value>Operations</value></data>
+  <data name="Nav_OverrideRequests"><value>Override Requests</value></data>
+  <data name="Nav_StampsDocuments"><value>Stamps &amp; Documents</value></data>
+  <data name="Nav_Notifications"><value>Notifications</value></data>
+  <data name="Nav_StationManagement"><value>Station Management</value></data>
+  <data name="Nav_BillingReports"><value>Billing &amp; Reports</value></data>
+  <data name="Nav_Administration"><value>Administration</value></data>
+
+  <!-- Navigation: children -->
+  <data name="Nav_FuelSalesPOS"><value>Fuel Sales (POS)</value></data>
+  <data name="Nav_TransactionHistory"><value>Transaction History</value></data>
+  <data name="Nav_VehicleRegistry"><value>Vehicle Registry</value></data>
+  <data name="Nav_OverrideApprovals"><value>Override Approvals</value></data>
+  <data name="Nav_MyOverrideRequests"><value>My Override Requests</value></data>
+  <data name="Nav_OverrideRequest"><value>Override Request</value></data>
+  <data name="Nav_StationsPumps"><value>Stations &amp; Despensors</value></data>
+  <data name="Nav_StationsMap"><value>Stations Map</value></data>
+  <data name="Nav_FuelPrices"><value>Fuel Prices</value></data>
+  <data name="Nav_TankInventory"><value>Tank Inventory</value></data>
+  <data name="Nav_BillingHistory"><value>Billing History</value></data>
+  <data name="Nav_RefillReports"><value>Refill Reports</value></data>
+  <data name="Nav_AdminRegistration"><value>Admin Registration</value></data>
+  <data name="Nav_RefillThresholds"><value>Refill Thresholds</value></data>
+  <data name="Nav_ReceiptTemplates"><value>Receipt Templates</value></data>
+  <data name="Nav_LoginAppearance"><value>Login Page Appearance</value></data>
+  <data name="Nav_VmvManagement"><value>VMV Management</value></data>
+  <data name="Nav_AuditLogs"><value>Audit Logs</value></data>
+
+  <!-- User menu -->
+  <data name="User_MyProfile"><value>My Profile</value></data>
+  <data name="User_Logout"><value>Logout</value></data>
+  <data name="User_Login"><value>Login</value></data>
+  <data name="User_Language"><value>Language</value></data>
+
+  <!-- Common actions -->
+  <data name="Action_Save"><value>Save</value></data>
+  <data name="Action_SaveChanges"><value>Save Changes</value></data>
+  <data name="Action_Cancel"><value>Cancel</value></data>
+  <data name="Action_Edit"><value>Edit</value></data>
+  <data name="Action_Delete"><value>Delete</value></data>
+  <data name="Action_Create"><value>Create</value></data>
+  <data name="Action_Search"><value>Search</value></data>
+  <data name="Action_Back"><value>Back</value></data>
+  <data name="Action_Print"><value>Print</value></data>
+  <data name="Action_Export"><value>Export</value></data>
+  <data name="Action_Approve"><value>Approve</value></data>
+  <data name="Action_Reject"><value>Reject</value></data>
+  <data name="Action_Activate"><value>Activate</value></data>
+  <data name="Action_Deactivate"><value>Deactivate</value></data>
+  <data name="Action_ResetPassword"><value>Reset Password</value></data>
+
+  <!-- Dashboard -->
+  <data name="Dashboard_AllStationsTitle"><value>All Stations (Central Corporate Overview)</value></data>
+  <data name="Dashboard_StationOverviewTitle"><value>Station Overview</value></data>
+  <data name="Dashboard_Subtitle"><value>Role-based fuel sales management, underground tank telemetry, 72h refill enforcement, and station operational metrics.</value></data>
+  <data name="Dashboard_CentralSecurityEnforcement"><value>Central Security Enforcement</value></data>
+  <data name="Dashboard_CheckPlate"><value>Check 72h Plate</value></data>
+  <data name="Dashboard_DispatchFuel"><value>Dispatch Fuel</value></data>
+  <data name="Dashboard_TodaysRevenue"><value>Today's Revenue</value></data>
+  <data name="Dashboard_LitersDispensed"><value>L dispensed</value></data>
+  <data name="Dashboard_RefillGuard"><value>72h Refill Guard</value></data>
+  <data name="Dashboard_Blocked"><value>Blocked</value></data>
+  <data name="Dashboard_OutOfRegistered"><value>Out of {0} registered</value></data>
+  <data name="Dashboard_PendingOverrides"><value>Pending Overrides</value></data>
+  <data name="Dashboard_Requests"><value>Requests</value></data>
+  <data name="Dashboard_ManagerReviewQueue"><value>Manager review queue</value></data>
+  <data name="Dashboard_StationsNetwork"><value>Stations Network</value></data>
+  <data name="Dashboard_Online"><value>Online</value></data>
+  <data name="Dashboard_ActiveStations"><value>active station(s)</value></data>
+  <data name="Dashboard_TankTelemetry"><value>Underground Tank Telemetry</value></data>
+  <data name="Dashboard_ManageTanks"><value>Manage Tanks</value></data>
+  <data name="Dashboard_PricingBoard"><value>Fuel Sales Pricing Board</value></data>
+  <data name="Dashboard_ManagePrices"><value>Manage Prices</value></data>
+  <data name="Dashboard_ReferencePriceNote"><value>Showing the live average price across {0} stations — actual price varies per station.</value></data>
+  <data name="Dashboard_PerLitre"><value>per Litre</value></data>
+  <data name="Dashboard_DailySales"><value>Daily Sales — Last 7 Days</value></data>
+  <data name="Dashboard_RecentTransactions"><value>Recent Transactions</value></data>
+  <data name="Dashboard_NoTanks"><value>No tanks configured yet.</value></data>
+  <data name="Status_Normal"><value>Normal</value></data>
+  <data name="Status_Low"><value>Low</value></data>
+  <data name="Status_Critical"><value>Critical</value></data>
+
+  <!-- Login -->
+  <data name="Login_Title"><value>Login</value></data>
+  <data name="Login_Email"><value>Email</value></data>
+  <data name="Login_Password"><value>Password</value></data>
+  <data name="Login_RememberMe"><value>Remember Me</value></data>
+  <data name="Login_Button"><value>Login</value></data>
+
+  <!-- Validation -->
+  <data name="Validation_Required"><value>{0} is required.</value></data>
+  <data name="Validation_EmailInvalid"><value>Enter a valid email address.</value></data>
+  <data name="Validation_MinLength"><value>{0} must be at least {1} characters.</value></data>
+
+  <!-- Table headers commonly reused -->
+  <data name="Table_Status"><value>Status</value></data>
+  <data name="Table_Date"><value>Date</value></data>
+  <data name="Table_Station"><value>Station</value></data>
+  <data name="Table_Plate"><value>Plate</value></data>
+  <data name="Table_Amount"><value>Amount</value></data>
+</root>

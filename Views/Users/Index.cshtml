@@ -1,0 +1,41 @@
+@model List<AdminListRow>
+@{
+    ViewData["Title"] = "Admin Registration";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Station User Management</h2>
+    <div class="d-flex gap-2"><a asp-action="Create" class="btn btn-primary">+ Station Operator</a><a asp-action="CreateTradeOfficeController" class="btn btn-outline-primary">+ Trade Office Controller</a></div>
+</div>
+<p class="text-muted">Create and manage station-scoped Operator and Trade Office Controller accounts. Legacy Station Manager accounts have no privileges under the current role matrix and should be reassigned.</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Primary Station</th><th>Additional Stations</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            <tr data-confirm-subject="@a.FullName">
+                <td>@a.FullName</td>
+                <td>@a.Email</td>
+                <td>@a.PhoneNumber</td>
+                <td><span class="badge bg-@(a.RoleLabel == "Station Operator" ? "primary" : "secondary")">@a.RoleLabel</span></td>
+                <td>@(a.PrimaryStationName ?? "— none —")</td>
+                <td class="small">@(a.AdditionalStationNames.Any() ? string.Join(", ", a.AdditionalStationNames) : "—")</td>
+                <td><span class="badge bg-@(a.IsActive ? "success" : "secondary")">@(a.IsActive ? "Active" : "Inactive")</span></td>
+                <td class="text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@a.UserId" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <a asp-action="ResetPassword" asp-route-id="@a.UserId" class="btn btn-sm btn-outline-secondary">Reset Password</a>
+                    <form asp-action="ToggleActive" asp-route-id="@a.UserId" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-sm btn-outline-warning">@(a.IsActive ? "Deactivate" : "Activate")</button>
+                    </form>
+                    <form asp-action="Delete" asp-route-id="@a.UserId" method="post" class="d-inline" data-confirm-title="Delete administrator account?">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

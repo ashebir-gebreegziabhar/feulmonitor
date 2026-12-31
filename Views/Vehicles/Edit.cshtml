@@ -1,0 +1,57 @@
+@model Vehicle
+@{
+    ViewData["Title"] = "Edit Vehicle";
+}
+<h2>Edit Vehicle — @Model.PlateNumber</h2>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-4"><label class="form-label">Vehicle Category</label><select name="VehicleCategoryId" class="form-select" required><option value="">Select category</option>@foreach(var c in (List<VehicleCategory>)ViewBag.VehicleCategories){<option value="@c.Id" selected="@(Model.VehicleCategoryId==c.Id)">@c.Name (@c.RestrictionDurationHours hours)</option>}</select></div>
+        <div class="col-md-4">
+            <label asp-for="PlateNumber" class="form-label"></label>
+            <input asp-for="PlateNumber" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="OwnerName" class="form-label"></label>
+            <input asp-for="OwnerName" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Organization" class="form-label"></label>
+            <input asp-for="Organization" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="FuelTypeId" class="form-label">Fuel Type</label>
+            <select asp-for="FuelTypeId" class="form-select">
+                @foreach (var f in (List<FuelType>)ViewBag.FuelTypes)
+                {
+                    <option value="@f.Id">@f.Name</option>
+                }
+            </select>
+        </div>
+        @if (User.IsInRole(GasStationSystem.Models.Roles.SuperAdministrator))
+        {
+            <div class="col-md-4">
+                <label class="form-label" for="FaydaNumber">National ID (Fayda Number)</label>
+                <input class="form-control" id="FaydaNumber" name="FaydaNumber" maxlength="32" autocomplete="off" value="@ViewBag.FaydaNumber" pattern="[A-Za-z0-9-]{8,32}" />
+                <div class="form-text">Stored encrypted; only administrators can view or update it.</div>
+            </div>
+        }
+        <div class="col-md-4">
+            <label asp-for="MaximumFuelLimit" class="form-label"></label>
+            <input asp-for="MaximumFuelLimit" type="number" min="0.01" step="0.01" required class="form-control" />
+            <span asp-validation-for="MaximumFuelLimit" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" class="form-select">
+                @foreach (var s in Enum.GetValues<VehicleStatus>())
+                {
+                    <option value="@s">@s</option>
+                }
+            </select>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary mt-4">Save</button>
+</form>

@@ -1,0 +1,49 @@
+@model GasStationSystem.ViewModels.VmvFormViewModel
+@using GasStationSystem.Models
+@{
+    ViewData["Title"] = "Add VMV Configuration";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back to VMV Management
+    </a>
+</div>
+
+<h2><i class="bi bi-shield-plus me-2 text-primary"></i>Add VMV Configuration</h2>
+<p class="text-muted">Define a new Vehicle Management &amp; Verification rule for the fuel station system.</p>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="pc-panel">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                @await Html.PartialAsync("_VmvForm", Model)
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i> Create Configuration
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="pc-panel">
+            <div class="pc-panel-title mb-3"><i class="bi bi-info-circle-fill text-primary me-2"></i>About VMV</div>
+            <p class="text-muted" style="font-size:0.85rem">
+                VMV (Vehicle Management &amp; Verification) rules control <strong>how</strong> a vehicle's identity
+                is confirmed at the point of sale before a fuel transaction is allowed to proceed.
+            </p>
+            <ul class="text-muted" style="font-size:0.85rem">
+                <li class="mb-1"><strong>Verification Method</strong> — sets the primary identity check.</li>
+                <li class="mb-1"><strong>Scope</strong> — optionally restrict the rule to a station, fuel type, or vehicle category.</li>
+                <li class="mb-1"><strong>Priority</strong> — when multiple rules match, the highest priority takes effect.</li>
+            </ul>
+        </div>
+    </div>
+</div>

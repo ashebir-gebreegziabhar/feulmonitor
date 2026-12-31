@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<link rel=stylesheet href="vendor/node_modules/bootstrap/dist/css/bootstrap.min.css"><link rel=stylesheet href="css/site.css"><link rel=stylesheet href="css/confirm-dialog.css"></head><body class="p-4">
+<table class="table"><tbody>
+<tr data-confirm-subject="Legehida Station"><td>Legehida</td><td>
+ <form id="del" action="/Stations/Delete/5" method="post" class="d-inline" data-confirm-title="Delete station?" data-confirm-note="A station can only be deleted if it has no operational data."><input type=hidden name=__RequestVerificationToken value=tok><button class="btn btn-danger btn-sm" id="delBtn">Delete</button></form>
+ <form id="tog" action="/Stations/ToggleActive/5" method="post" class="d-inline"><button class="btn btn-warning btn-sm" id="togBtn">Deactivate</button></form>
+ <form id="act" action="/Stations/ToggleActive/6" method="post" class="d-inline"><button class="btn btn-success btn-sm" id="actBtn">Activate</button></form>
+</td></tr>
+<tr data-confirm-subject="request OVR-REQ-0007 (AA 2-45678)"><td>
+ <form id="appr" action="/Override/Approve" method="post"><input type=hidden name=id value=7><input name=reviewNotes id=notes class="form-control" required minlength=3><button class="btn btn-success" id="apprBtn">Approve</button></form>
+ <form id="rej" action="/Override/Reject" method="post"><input type=hidden name=id value=7><input name=reviewNotes value="not enough" ><button class="btn btn-danger" id="rejBtn">Reject</button></form>
+ <form id="can" action="/Override/Cancel" method="post"><input type=hidden name=id value=7><button class="btn btn-outline-secondary" id="canBtn">Cancel request</button></form>
+</td></tr></tbody></table>
+<form id="draft" action="/Override/SaveDraft" method="post" data-confirm-subject="request OVR-REQ-0009" data-confirm-detail="Vehicle AA 2-45678"><input name=Reason value=x><button type=submit class="btn btn-outline-primary" id="saveBtn" name="intent" value="save">Save draft</button><button type=submit class="btn btn-primary" id="submitBtn" name="intent" value="submit" formaction="/Override/SubmitDraft">Submit for approval</button></form>
+<form id="pos" action="/FuelTransactions/Create" method="post" data-confirm="payment" data-confirm-detail-from="#payable | #pm option:checked"><span id=payable hidden>Payable: 1,250.00</span><select id=pm name=pm><option>Cash</option><option selected>Telebirr (Mobile)</option></select><button class="btn btn-success" id="posBtn">Record Sale</button></form>
+<form id="cat" action="/VehicleCategories/Save" method="post" data-confirm="update" data-confirm-subject-from="[name=name]"><input type=hidden name=id value=3><input name=name value="Taxi"><button id="catBtn">Save</button></form>
+<form id="catNew" action="/VehicleCategories/Save" method="post" data-confirm="create" data-confirm-title="Add category?" data-confirm-message="Do you want to add the category {subject}?" data-confirm-subject-from="[name=name]"><input type=hidden name=id value=""><input name=name value="Bus"><button id="catNewBtn">Add</button></form>
+<form id="login" action="/Account/Login" method="post"><input name=u value=a><button id="loginBtn">Sign in</button></form>
+<form id="search" action="/Override/SearchVehicle" method="post"><input name=plate value=a><button id="searchBtn">Search</button></form>
+<form id="logout" action="/Account/Logout" method="post"><button id="logoutBtn" class="btn btn-danger">Sign Out</button></form>
+<form id="upd" action="/Users/Edit/9" method="post"><input name=n value=a><button id="updBtn">Save</button></form>
+<form id="sfin" action="/StationFinancialConfiguration/Save" method="post" data-confirm="save" data-confirm-title="Save configuration?" data-confirm-message="Do you want to save this service charge and tax configuration as a new effective version?" data-confirm-note="Completed sales are never changed."><button id="sfinBtn">Save new version</button></form>
+<a id="export" href="/export.txt" class="btn btn-outline-primary" data-confirm="generate" data-confirm-subject="the Excel report" data-confirm-message="Are you sure you want to generate {subject} using the current filters?">Export</a>
+<div hidden data-flash-type="success" data-flash-message="Request OVR-REQ-0009 submitted for Super Admin approval."></div><div hidden data-flash-type="error" data-flash-message="Vehicle is not eligible."></div>
+<script src="vendor/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script><script src="js/confirm-dialog.js"></script></body></html>

@@ -1,0 +1,60 @@
+@model Invoice
+@{
+    ViewData["Title"] = $"Invoice {Model.InvoiceNumber}";
+    var settings = (ReceiptSettings)ViewBag.ReceiptSettings;
+    var paperSize = (string)ViewBag.PaperSize;
+    var layout = ViewBag.StampLayout as StampDocumentLayout;
+    var widthClass = paperSize == "A5" ? "receipt-a5" : "receipt-a4";
+    var placeTop = !string.IsNullOrWhiteSpace(Model.StationStampUrlSnapshot) && (layout?.Placement is "Top" or "Both");
+    var placeBottom = !string.IsNullOrWhiteSpace(Model.StationStampUrlSnapshot) && (layout?.Placement is "Bottom" or "Both");
+    var serviceLabel = !Model.ServiceChargeEnabledSnapshot ? "Service charge (disabled)" : $"Service charge ({Model.ConfiguredServiceChargePerLiterSnapshot:0.0000}/L)";
+    var taxLabel = !Model.TaxEnabledSnapshot ? "Tax (disabled)" : Model.TaxCalculationModeSnapshot == TaxCalculationModes.Percentage ? $"Tax ({Model.TaxRatePercentSnapshot:0.0000}% of fuel subtotal after discount)" : $"Tax ({Model.TaxConfiguredValueSnapshot:0.0000}/L)";
+}
+<div class="d-print-none mb-3 d-flex gap-2 flex-wrap">
+    <select class="form-select form-select-sm w-auto" onchange="location.href='@Url.Action("Print", new { id = Model.Id })?paperSize='+this.value"><option value="A4" selected="@(paperSize=="A4")">A4 preview</option><option value="A5" selected="@(paperSize=="A5")">A5 preview</option></select>
+    <button onclick="window.print()" class="btn btn-primary btn-sm"><i class="bi bi-printer"></i> Print</button>
+    <a asp-action="ExportPdf" asp-route-id="@Model.Id" asp-route-paperSize="@paperSize" class="btn btn-outline-secondary btn-sm">Download @paperSize PDF</a>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Billing History</a>
+</div>
+<section class="receipt @widthClass mx-auto" style="font-size: @(settings.FontSizePt)pt;">
+    @if (placeTop) { <div class="stamp-slot stamp-top" style="padding-top:@(layout!.MarginTopMm)mm;padding-bottom:@(layout.SpacingMm)mm;padding-left:@(layout.MarginLeftMm)mm;padding-right:@(layout.MarginRightMm)mm"><img src="@Model.StationStampUrlSnapshot" alt="Station stamp" style="width:@(layout.WidthMm)mm;height:@(layout.HeightMm)mm" /></div> }
+    <div class="receipt-content">
+        @if (!string.IsNullOrWhiteSpace(settings.CompanyLogoUrl)) { <div class="text-center mb-2"><img src="@settings.CompanyLogoUrl" alt="Logo" style="max-height:60px;max-width:100%;object-fit:contain" /></div> }
+        <div class="text-center">
+            <div class="fw-bold" style="font-size: 1.15em;">@(Model.StationNameSnapshot ?? Model.FuelTransaction?.Station?.Name ?? settings.CompanyName)</div>
+            @if (!string.IsNullOrWhiteSpace(Model.StationAddressSnapshot ?? Model.FuelTransaction?.Station?.Address ?? settings.DisplayAddress)) { <div>@(Model.StationAddressSnapshot ?? Model.FuelTransaction?.Station?.Address ?? settings.DisplayAddress)</div> }
+            @if (!string.IsNullOrWhiteSpace(Model.StationPhoneSnapshot ?? Model.FuelTransaction?.Station?.Phone ?? settings.DisplayPhone)) { <div>@(Model.StationPhoneSnapshot ?? Model.FuelTransaction?.Station?.Phone ?? settings.DisplayPhone)</div> }
+            @if (!string.IsNullOrWhiteSpace(Model.StationEmailSnapshot ?? Model.FuelTransaction?.Station?.Email ?? settings.DisplayEmail)) { <div>@(Model.StationEmailSnapshot ?? Model.FuelTransaction?.Station?.Email ?? settings.DisplayEmail)</div> }
+            @if (!string.IsNullOrWhiteSpace(settings.Website)) { <div>@settings.Website</div> }
+            @if (!string.IsNullOrWhiteSpace(settings.TaxNumber)) { <div>TIN: @settings.TaxNumber</div> }
+        </div>
+        <hr />
+        <div class="mono">
+            <div><strong>Receipt / Invoice:</strong> @Model.InvoiceNumber</div><div><strong>Date:</strong> @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</div>
+            <div><strong>Station:</strong> @(Model.StationNameSnapshot ?? Model.FuelTransaction?.Station?.Name)</div><div><strong>Despensor:</strong> @Model.FuelTransaction?.Pump?.PumpCode</div>
+            <div><strong>Vehicle registration:</strong> @Model.FuelTransaction?.Vehicle?.PlateNumber</div><div><strong>Vehicle category:</strong> @Model.FuelTransaction?.Vehicle?.VehicleCategory?.Name</div>
+            <div><strong>Fuel type:</strong> @Model.FuelTransaction?.FuelType?.Name</div><div><strong>Quantity:</strong> @Model.FuelTransaction?.Quantity</div><div><strong>Unit price:</strong> @Model.FuelTransaction?.UnitPrice.ToString("0.00")</div>
+            @if (!string.IsNullOrWhiteSpace(Model.CustomerName)) { <div><strong>Customer:</strong> @Model.CustomerName</div> }
+            <div><strong>Operator:</strong> @ViewBag.CashierName</div>
+        </div>
+        <hr />
+        <table class="table table-sm table-borderless mb-1"><thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Total</th></tr></thead><tbody>@foreach (var item in Model.Items) { <tr><td>@item.Description</td><td class="text-end">@item.Quantity</td><td class="text-end">@item.UnitPrice.ToString("0.00")</td><td class="text-end">@item.LineTotal.ToString("0.00")</td></tr> }</tbody></table>
+        <hr />
+        <div class="d-flex justify-content-between"><span>Fuel subtotal (@(Model.FuelTransaction?.Quantity.ToString("0.##")) L × @(Model.FuelTransaction?.UnitPrice.ToString("0.00"))/L)</span><span>@Model.Subtotal.ToString("0.00")</span></div>
+        <div class="d-flex justify-content-between"><span>Discount</span><span>-@Model.DiscountAmount.ToString("0.00")</span></div>
+        <div class="d-flex justify-content-between"><span>@serviceLabel</span><span>@Model.ServiceChargeAmount.ToString("0.00")</span></div>
+        <div class="d-flex justify-content-between"><span>@taxLabel</span><span>@Model.TaxAmount.ToString("0.00")</span></div>
+        <div class="d-flex justify-content-between fw-bold" style="font-size:1.2em"><span>Final payable</span><span>@Model.GrandTotal.ToString("0.00")</span></div>
+        <div class="d-flex justify-content-between mt-1"><span>Payment method</span><span>@(Model.PaymentMethodNameSnapshot ?? Model.PaymentMethod.ToString()) (@(Model.PaymentMethodCategorySnapshot ?? "Other"))</span></div>
+        @if (!string.IsNullOrWhiteSpace(Model.PaymentReferenceSnapshot)) { <div class="d-flex justify-content-between"><span>Payment reference</span><span>@Model.PaymentReferenceSnapshot</span></div> }
+        <div class="d-flex justify-content-between"><span>Payment status</span><span>@Model.PaymentStatusSnapshot</span></div>
+        @if (settings.ShowQrCode) { <div class="text-center my-2 text-muted small">[QR code placeholder — @Model.InvoiceNumber]</div> }
+        <hr /><div class="text-center">@if (!string.IsNullOrWhiteSpace(settings.ThankYouMessage)) { <div class="fw-semibold">@settings.ThankYouMessage</div> }@if (!string.IsNullOrWhiteSpace(settings.FooterMessage)) { <div class="small mt-2">@settings.FooterMessage</div> }@if (!string.IsNullOrWhiteSpace(settings.ReturnPolicy)) { <div class="small mt-2 text-muted">@settings.ReturnPolicy</div> }</div>
+        <div class="signature">Authorized cashier signature: ___________________________ &nbsp; Date: ______________</div>
+    </div>
+    @if (placeBottom) { <div class="stamp-slot stamp-bottom" style="padding-top:@(layout!.SpacingMm)mm;padding-bottom:@(layout.MarginBottomMm)mm;padding-left:@(layout.MarginLeftMm)mm;padding-right:@(layout.MarginRightMm)mm"><img src="@Model.StationStampUrlSnapshot" alt="Station stamp" style="width:@(layout.WidthMm)mm;height:@(layout.HeightMm)mm" /></div> }
+</section>
+<style>
+.receipt{font-family:var(--font-sans);line-height:1.4;background:#fff;color:#111;padding:12mm;box-sizing:border-box;min-height:210mm;display:flex;flex-direction:column}.receipt-a4{width:210mm;min-height:297mm}.receipt-a5{width:148mm;min-height:210mm}.receipt-content{flex:1}.stamp-slot{width:100%;box-sizing:border-box;display:flex;justify-content:center;align-items:center;flex:none}.stamp-slot img{display:block;object-fit:contain;max-width:100%;break-inside:avoid}.stamp-bottom{margin-top:auto}.signature{margin-top:16mm;padding-top:4mm;border-top:1px solid #aaa;font-size:10.5pt}
+@@media print{@@page{size:@(paperSize) portrait;margin:0}.app-sidebar,.app-topbar,.app-footer,.d-print-none{display:none!important}.app-content{padding:0!important}body{background:#fff!important}.receipt{margin:0!important;border:0!important;border-radius:0!important;padding:12mm;min-height:297mm}.receipt-a5{min-height:210mm}}
+</style>

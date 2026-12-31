@@ -1,0 +1,36 @@
+@model List<RefillThreshold>
+@{
+    ViewData["Title"] = "Refill Thresholds";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Configurable Tank Refill Thresholds</h2>
+    <a asp-action="Create" class="btn btn-primary">+ New Rule</a>
+</div>
+<p class="text-muted">More specific rules win: Vehicle &gt; Vehicle Category &gt; Fuel Type &gt; Station-wide.</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>Scope</th><th>Min. Tank Level After Refill</th><th>Max Qty / Refill</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var t in Model)
+        {
+            <tr>
+                <td>
+                    @if (t.VehicleId.HasValue) { <span class="badge bg-primary">Vehicle: @t.Vehicle?.PlateNumber</span> }
+                    else if (!string.IsNullOrEmpty(t.VehicleCategory)) { <span class="badge bg-info">Category: @t.VehicleCategory</span> }
+                    else if (t.FuelTypeId.HasValue) { <span class="badge bg-secondary">Fuel: @t.FuelType?.Name</span> }
+                    else if (t.StationId.HasValue) { <span class="badge bg-secondary">Station: @t.Station?.Name</span> }
+                </td>
+                <td>@t.MinimumTankLevelAfterRefill</td>
+                <td>@(t.MaxQuantityPerRefill?.ToString() ?? "No limit")</td>
+                <td>
+                    <form asp-action="Delete" asp-route-id="@t.Id" method="post" class="d-inline" data-confirm-subject="this refill threshold rule" data-confirm-title="Remove threshold rule?">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

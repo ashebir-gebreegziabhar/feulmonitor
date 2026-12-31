@@ -1,0 +1,105 @@
+@model List<OverrideRequest>
+@{
+    ViewData["Title"] = "My Override Requests";
+}
+@{
+    var stationNames = ViewBag.StationNames as Dictionary<int, string> ?? new Dictionary<int, string>();
+    int CountOf(OverrideStatus st) => Model.Count(r => r.Status == st);
+}
+<div class="page-header">
+    <div><h1 class="h3 mb-1">My Override Requests</h1><p class="mb-0">Track drafts, pending decisions, and completed requests. Only the Super Admin can approve or reject.</p></div>
+    <a asp-action="SearchVehicle" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New override request</a>
+</div>
+@if (Model.Any())
+{
+    <div class="status-chip-row mb-3" id="statusFilter" role="group" aria-label="Filter by status">
+        <button type="button" class="status-chip active" data-status="all">All <span class="count">@Model.Count</span></button>
+        <button type="button" class="status-chip" data-status="Draft">Draft <span class="count">@CountOf(OverrideStatus.Draft)</span></button>
+        <button type="button" class="status-chip" data-status="Pending">Pending Approval <span class="count">@CountOf(OverrideStatus.Pending)</span></button>
+        <button type="button" class="status-chip" data-status="Approved">Approved <span class="count">@CountOf(OverrideStatus.Approved)</span></button>
+        <button type="button" class="status-chip" data-status="Rejected">Rejected <span class="count">@CountOf(OverrideStatus.Rejected)</span></button>
+        <button type="button" class="status-chip" data-status="Cancelled">Cancelled <span class="count">@CountOf(OverrideStatus.Cancelled)</span></button>
+    </div>
+}
+@if (!Model.Any())
+{
+    <div class="card"><div class="empty-state"><i class="bi bi-inbox"></i>You have no override requests yet.</div></div>
+}
+else
+{
+    <div class="table-responsive card">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Reference</th><th>Station / Vehicle</th><th>Reason / justification</th><th>Quantity</th><th>Status</th><th>Submitted</th><th>Super Admin remarks</th><th>Documents / actions</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                var statusText = r.Status == OverrideStatus.Pending ? "Pending Approval" : r.Status.ToString();
+                var badge = r.Status == OverrideStatus.Approved ? "success" : r.Status == OverrideStatus.Rejected ? "danger" : r.Status == OverrideStatus.Pending ? "warning" : r.Status == OverrideStatus.Draft ? "secondary" : "dark";
+                <tr data-status="@r.Status" data-confirm-subject="request @r.RequestReferenceNumber">
+                    <td class="mono fw-semibold">@r.RequestReferenceNumber</td>
+                    <td><div>@(r.RequestStationId.HasValue ? (stationNames.TryGetValue(r.RequestStationId.Value, out var stationName) ? stationName : $"Station #{r.RequestStationId}") : "—")</div><div class="mono small fw-semibold">@(r.RegistrationNumberSnapshot ?? r.Vehicle?.PlateNumber)</div></td>
+                    <td><strong>@r.Reason</strong><div class="small text-muted text-break" style="max-width:280px">@r.DetailedJustification</div></td>
+                    <td>@r.RequestedQuantity.ToString("N2") L</td>
+                    <td><span class="badge text-bg-@badge">@statusText</span></td>
+                    <td>@((r.SubmittedAt ?? r.RequestedAt).ToString("yyyy-MM-dd HH:mm")) UTC</td>
+                    <td style="min-width:200px">
+                        @if (string.IsNullOrWhiteSpace(r.ReviewNotes)) { <span class="text-muted">—</span> }
+                        else
+                        {
+                            <div class="small text-break"><i class="bi @(r.Status == OverrideStatus.Approved ? "bi-check-circle-fill text-success" : "bi-x-circle-fill text-danger") me-1"></i>@r.ReviewNotes</div>
+                            @if (r.ReviewedAt.HasValue) { <div class="small text-muted mt-1">@r.ReviewedAt.Value.ToString("yyyy-MM-dd HH:mm") UTC</div> }
+                        }
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            @if (r.Status == OverrideStatus.Draft)
+                            {
+                                <a asp-action="EditDraft" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Edit draft</a>
+                                <form asp-action="Cancel" method="post" class="m-0">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-danger">Cancel</button></form>
+                            }
+                            else if (r.Status == OverrideStatus.Pending)
+                            {
+                                <a asp-action="PrintRequest" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Request</a>
+                                <form asp-action="Cancel" method="post" class="m-0">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-danger">Cancel request</button></form>
+                            }
+                            else if (r.Status == OverrideStatus.Approved)
+                            {
+                                <a asp-action="AuthorizationDocument" asp-route-id="@r.Id" class="btn btn-sm btn-success"><i class="bi bi-file-earmark-pdf me-1"></i>Authorization PDF</a>
+                                @if (!string.IsNullOrWhiteSpace(r.ApprovalReferenceNumber)) { <span class="badge text-bg-success align-self-center mono">@r.ApprovalReferenceNumber</span> }
+                                <a asp-action="PrintApproval" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Decision details</a>
+                            }
+                            else if (r.Status == OverrideStatus.Rejected)
+                            {
+                                <a asp-action="PrintApproval" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Decision document</a>
+                            }
+                            else
+                            {
+                                <a asp-action="PrintRequest" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Request details</a>
+                            }
+                        </div>
+                        @if (r.Attachments.Any())
+                        {
+                            <div class="small mt-2">@foreach (var attachment in r.Attachments){<a class="d-block" asp-action="DownloadAttachment" asp-route-id="@attachment.Id"><i class="bi bi-paperclip"></i> @attachment.OriginalFileName</a>}</div>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+@section Scripts {
+    <script>
+        (function () {
+            const chips = document.querySelectorAll('#statusFilter .status-chip');
+            const rows = document.querySelectorAll('tbody tr[data-status]');
+            chips.forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    const wanted = chip.dataset.status;
+                    chips.forEach(function (c) { c.classList.toggle('active', c === chip); });
+                    rows.forEach(function (row) { row.hidden = wanted !== 'all' && row.dataset.status !== wanted; });
+                });
+            });
+        })();
+    </script>
+}

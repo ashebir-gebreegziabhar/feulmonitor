@@ -1,0 +1,147 @@
+/* Inter font files are bundled so the web UI and server-generated PDFs do not depend on OS font installation. */
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-Regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-Medium.ttf") format("truetype"); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-SemiBold.ttf") format("truetype"); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-Bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
+
+/* Shared typography system: app shell, authentication, reusable components and print documents. */
+:root {
+    --font-sans: "Inter", "Noto Sans Ethiopic", "Segoe UI", Roboto, Arial, sans-serif;
+    --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+
+    --type-page-title: clamp(1.75rem, 2.4vw, 2rem);
+    --type-section-heading: 1.5rem;
+    --type-card-heading: 1.0625rem;
+    --type-kpi: clamp(1.625rem, 2vw, 2rem);
+    --type-body: 0.9375rem;
+    --type-table: 0.875rem;
+    --type-label: 0.875rem;
+    --type-input: 0.9375rem;
+    --type-button: 0.9375rem;
+    --type-navigation: 0.9375rem;
+    --type-helper: 0.8125rem;
+    --type-badge: 0.8125rem;
+    --type-modal-title: 1.375rem;
+
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    --line-body: 1.55;
+    --line-heading: 1.22;
+    --line-compact: 1.35;
+
+    --bs-body-font-family: var(--font-sans);
+    --bs-body-font-size: var(--type-body);
+    --bs-body-line-height: var(--line-body);
+    --bs-font-sans-serif: var(--font-sans);
+    --bs-font-monospace: var(--font-mono);
+}
+
+html { font-size: 16px; }
+body, button, input, select, textarea {
+    font-family: var(--font-sans);
+}
+body {
+    font-size: var(--type-body);
+    font-weight: var(--weight-regular);
+    line-height: var(--line-body);
+    letter-spacing: 0;
+}
+.text-mono, .mono, code, pre, kbd, samp {
+    font-family: var(--font-mono);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: inherit;
+    font-family: var(--font-sans);
+    line-height: var(--line-heading);
+    letter-spacing: -0.018em;
+}
+h1 { font-size: var(--type-page-title); font-weight: var(--weight-bold); }
+h2 { font-size: var(--type-section-heading); font-weight: var(--weight-semibold); }
+h3 { font-size: 1.125rem; font-weight: var(--weight-semibold); }
+h4 { font-size: var(--type-card-heading); font-weight: var(--weight-semibold); }
+h5, h6 { font-size: 1rem; font-weight: var(--weight-semibold); }
+.page-title, .page-heading { font-size: var(--type-page-title); font-weight: var(--weight-bold); line-height: var(--line-heading); overflow-wrap: anywhere; }
+.section-title, .section-heading { font-size: var(--type-section-heading); font-weight: var(--weight-semibold); line-height: var(--line-heading); }
+.card-title, .card-header { font-size: var(--type-card-heading); font-weight: var(--weight-semibold); }
+.modal-title { font-size: var(--type-modal-title); font-weight: var(--weight-semibold); line-height: var(--line-heading); }
+
+p, li, dd, dt { line-height: var(--line-body); }
+small, .small, .form-text, .breadcrumb, .text-muted, .invalid-feedback, .valid-feedback {
+    font-size: var(--type-helper);
+    line-height: var(--line-body);
+}
+.form-label, label, .form-check-label {
+    font-size: var(--type-label);
+    font-weight: var(--weight-medium);
+    line-height: var(--line-compact);
+}
+.form-control, .form-select, .input-group-text, .form-control::placeholder {
+    font-family: var(--font-sans);
+    font-size: var(--type-input);
+    font-weight: var(--weight-regular);
+    line-height: var(--line-body);
+}
+.form-control::placeholder { opacity: 1; }
+
+.table {
+    font-size: var(--type-table);
+    line-height: var(--line-body);
+}
+.table thead th, .table th {
+    font-size: 0.8125rem;
+    font-weight: var(--weight-semibold);
+    line-height: var(--line-compact);
+}
+.table td { font-size: var(--type-table); font-weight: var(--weight-regular); }
+.pagination, .page-link, .dropdown-menu, .dropdown-item { font-size: var(--type-body); }
+.btn, button.btn, .btn-group > .btn {
+    font-family: var(--font-sans);
+    font-size: var(--type-button);
+    font-weight: var(--weight-semibold);
+    line-height: var(--line-compact);
+}
+.badge, .text-bg-primary, .text-bg-secondary, .text-bg-success, .text-bg-danger, .text-bg-warning, .text-bg-info,
+.pc-status-pill, .side-badge {
+    font-size: var(--type-badge);
+    font-weight: var(--weight-semibold);
+    line-height: var(--line-compact);
+}
+
+/* Dashboard hierarchy */
+.pc-hero h1 { font-size: var(--type-page-title); font-weight: var(--weight-bold); line-height: var(--line-heading); }
+.pc-hero p { font-size: var(--type-body); }
+.pc-hero-eyebrow, .pc-hero-btn, .pc-panel-link { font-size: var(--type-button); font-weight: var(--weight-semibold); }
+.pc-stat-label { font-size: .92rem; font-weight: var(--weight-medium); letter-spacing: 0; }
+.pc-stat-value { font-size: var(--type-kpi); font-weight: var(--weight-bold); line-height: 1.15; }
+.pc-stat-sub { font-size: var(--type-helper); }
+.pc-panel-title { font-size: var(--type-card-heading); font-weight: var(--weight-semibold); }
+.pc-tank-name, .pc-price-name { font-size: var(--type-body); font-weight: var(--weight-semibold); }
+.pc-tank-level { font-size: var(--type-table); }
+.pc-price-value { font-size: 1.5rem; font-weight: var(--weight-bold); }
+.pc-price-unit { font-size: var(--type-helper); }
+
+/* Responsive scaling: maintain legibility without forcing horizontal overflow. */
+@media (max-width: 575.98px) {
+    :root { --type-page-title: 1.75rem; --type-section-heading: 1.375rem; --type-kpi: 1.625rem; }
+    .table-responsive { font-size: var(--type-table); }
+}
+
+@media print {
+    body, .receipt, .document {
+        font-family: var(--font-sans);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+/* Authentication surfaces use the shared scale and the same visual hierarchy as the app shell. */
+.auth-body { font-family: var(--font-sans); font-size: var(--type-body); line-height: var(--line-body); }
+.auth-brand-title { font-size: clamp(1.75rem, 2.4vw, 2rem); font-weight: var(--weight-bold); line-height: var(--line-heading); }
+.auth-brand-subtitle, .auth-remember, .auth-footer-note, .auth-lang-switch .dropdown-toggle { font-size: var(--type-helper); line-height: var(--line-body); }
+.auth-field-label { font-size: var(--type-label); font-weight: var(--weight-medium); }
+.auth-input-group input { font-family: var(--font-sans); font-size: var(--type-input); }
+.auth-submit-btn { font-family: var(--font-sans); font-size: var(--type-button); font-weight: var(--weight-semibold); }

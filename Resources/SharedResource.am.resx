@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Brand / shell -->
+  <data name="Brand_Name"><value>PetroCore</value></data>
+  <data name="Brand_Subtitle"><value>የ3-ቀን ነዳጅ መሙያ ጥበቃ</value></data>
+  <data name="Brand_Tagline"><value>የተማከለ ASP.NET Core MVC ድር መፍትሄ</value></data>
+  <data name="Footer_Engine"><value>የ72-ሰዓት መሙያ ገደብ ስርዓት ንቁ ነው</value></data>
+
+  <!-- Navigation: top-level -->
+  <data name="Nav_Dashboard"><value>ዳሽቦርድ</value></data>
+  <data name="Nav_Operations"><value>ስራዎች</value></data>
+  <data name="Nav_StationManagement"><value>ጣቢያ አስተዳደር</value></data>
+  <data name="Nav_BillingReports"><value>ክፍያ እና ሪፖርቶች</value></data>
+  <data name="Nav_Administration"><value>አስተዳደር</value></data>
+
+  <!-- Navigation: children -->
+  <data name="Nav_FuelSalesPOS"><value>ነዳጅ ሽያጭ (POS)</value></data>
+  <data name="Nav_TransactionHistory"><value>የግብይት ታሪክ</value></data>
+  <data name="Nav_VehicleRegistry"><value>የተሽከርካሪ መዝገብ</value></data>
+  <data name="Nav_OverrideApprovals"><value>የፈቃድ ማጽደቂያዎች</value></data>
+  <data name="Nav_MyOverrideRequests"><value>የእኔ የፈቃድ ጥያቄዎች</value></data>
+  <data name="Nav_OverrideRequest"><value>የፈቃድ ጥያቄ</value></data>
+  <data name="Nav_StationsPumps"><value>ጣቢያዎች እና ዴስፔንሰሮች</value></data>
+  <data name="Nav_StationsMap"><value>የጣቢያዎች ካርታ</value></data>
+  <data name="Nav_FuelPrices"><value>የነዳጅ ዋጋዎች</value></data>
+  <data name="Nav_TankInventory"><value>የታንክ ክምችት</value></data>
+  <data name="Nav_BillingHistory"><value>የክፍያ ታሪክ</value></data>
+  <data name="Nav_RefillReports"><value>የመሙያ ሪፖርቶች</value></data>
+  <data name="Nav_AdminRegistration"><value>የአስተዳዳሪ ምዝገባ</value></data>
+  <data name="Nav_VmvManagement"><value>VMV አስተዳደር</value></data>
+  <data name="Nav_RefillThresholds"><value>የመሙያ ገደቦች</value></data>
+  <data name="Nav_ReceiptTemplates"><value>የደረሰኝ ቅጦች</value></data>
+  <data name="Nav_LoginAppearance"><value>የመግቢያ ገጽ ገጽታ</value></data>
+  <data name="Nav_AuditLogs"><value>የኦዲት መዝገቦች</value></data>
+
+  <!-- User menu -->
+  <data name="User_MyProfile"><value>መገለጫዬ</value></data>
+  <data name="User_Logout"><value>ውጣ</value></data>
+  <data name="User_Login"><value>ግባ</value></data>
+  <data name="User_Language"><value>ቋንቋ</value></data>
+
+  <!-- Common actions -->
+  <data name="Action_Save"><value>አስቀምጥ</value></data>
+  <data name="Action_SaveChanges"><value>ለውጦችን አስቀምጥ</value></data>
+  <data name="Action_Cancel"><value>ሰርዝ</value></data>
+  <data name="Action_Edit"><value>አርትዕ</value></data>
+  <data name="Action_Delete"><value>አጥፋ</value></data>
+  <data name="Action_Create"><value>ፍጠር</value></data>
+  <data name="Action_Search"><value>ፈልግ</value></data>
+  <data name="Action_Back"><value>ተመለስ</value></data>
+  <data name="Action_Print"><value>አትም</value></data>
+  <data name="Action_Export"><value>ላክ</value></data>
+  <data name="Action_Approve"><value>አጽድቅ</value></data>
+  <data name="Action_Reject"><value>ውድቅ አድርግ</value></data>
+  <data name="Action_Activate"><value>አግብር</value></data>
+  <data name="Action_Deactivate"><value>አቦዝን</value></data>
+  <data name="Action_ResetPassword"><value>የይለፍ ቃል ዳግም አስጀምር</value></data>
+
+  <!-- Dashboard -->
+  <data name="Dashboard_AllStationsTitle"><value>ሁሉም ጣቢያዎች (ማዕከላዊ የድርጅት አጠቃላይ እይታ)</value></data>
+  <data name="Dashboard_StationOverviewTitle"><value>የጣቢያ አጠቃላይ እይታ</value></data>
+  <data name="Dashboard_Subtitle"><value>በሚና ላይ የተመሰረተ የነዳጅ ሽያጭ አስተዳደር፣ የመሬት ውስጥ ታንክ ክትትል፣ የ72 ሰዓት መሙያ ማስፈጸሚያ እና የጣቢያ አሰራር መለኪያዎች።</value></data>
+  <data name="Dashboard_CentralSecurityEnforcement"><value>ማዕከላዊ ደህንነት ማስፈጸሚያ</value></data>
+  <data name="Dashboard_CheckPlate"><value>የ72ሰ ሰሌዳ ያረጋግጡ</value></data>
+  <data name="Dashboard_DispatchFuel"><value>ነዳጅ አከፋፍል</value></data>
+  <data name="Dashboard_TodaysRevenue"><value>የዛሬ ገቢ</value></data>
+  <data name="Dashboard_LitersDispensed"><value>ሊትር ተሰጥቷል</value></data>
+  <data name="Dashboard_RefillGuard"><value>የ72ሰ መሙያ ጥበቃ</value></data>
+  <data name="Dashboard_Blocked"><value>ታግዷል</value></data>
+  <data name="Dashboard_OutOfRegistered"><value>ከ{0} ከተመዘገቡት ውስጥ</value></data>
+  <data name="Dashboard_PendingOverrides"><value>በመጠባበቅ ላይ ያሉ ፈቃዶች</value></data>
+  <data name="Dashboard_Requests"><value>ጥያቄዎች</value></data>
+  <data name="Dashboard_ManagerReviewQueue"><value>የስራ አስኪያጅ ግምገማ ወረፋ</value></data>
+  <data name="Dashboard_StationsNetwork"><value>የጣቢያዎች መረብ</value></data>
+  <data name="Dashboard_Online"><value>መስመር ላይ</value></data>
+  <data name="Dashboard_ActiveStations"><value>ንቁ ጣቢያ(ዎች)</value></data>
+  <data name="Dashboard_TankTelemetry"><value>የመሬት ውስጥ ታንክ ቴሌሜትሪ</value></data>
+  <data name="Dashboard_ManageTanks"><value>ታንኮችን ያስተዳድሩ</value></data>
+  <data name="Dashboard_PricingBoard"><value>የነዳጅ ሽያጭ ዋጋ ሰሌዳ</value></data>
+  <data name="Dashboard_ManagePrices"><value>ዋጋዎችን ያስተዳድሩ</value></data>
+  <data name="Dashboard_ReferencePriceNote"><value>ከ{0} ጣቢያዎች ውስጥ ያለውን አማካይ ወቅታዊ ዋጋ በማሳየት ላይ — ትክክለኛው ዋጋ በጣቢያ ይለያያል።</value></data>
+  <data name="Dashboard_PerLitre"><value>በሊትር</value></data>
+  <data name="Dashboard_DailySales"><value>የዕለት ሽያጭ — ያለፉት 7 ቀናት</value></data>
+  <data name="Dashboard_RecentTransactions"><value>የቅርብ ጊዜ ግብይቶች</value></data>
+  <data name="Dashboard_NoTanks"><value>እስካሁን ምንም ታንክ አልተዋቀረም።</value></data>
+  <data name="Status_Normal"><value>መደበኛ</value></data>
+  <data name="Status_Low"><value>ዝቅተኛ</value></data>
+  <data name="Status_Critical"><value>አደገኛ</value></data>
+
+  <!-- Login -->
+  <data name="Login_Title"><value>ግባ</value></data>
+  <data name="Login_Email"><value>ኢሜይል</value></data>
+  <data name="Login_Password"><value>የይለፍ ቃል</value></data>
+  <data name="Login_RememberMe"><value>አስታውሰኝ</value></data>
+  <data name="Login_Button"><value>ግባ</value></data>
+
+  <!-- Validation -->
+  <data name="Validation_Required"><value>{0} ያስፈልጋል።</value></data>
+  <data name="Validation_EmailInvalid"><value>ትክክለኛ የኢሜይል አድራሻ ያስገቡ።</value></data>
+  <data name="Validation_MinLength"><value>{0} ቢያንስ {1} ፊደላት መሆን አለበት።</value></data>
+
+  <!-- Table headers commonly reused -->
+  <data name="Table_Status"><value>ሁኔታ</value></data>
+  <data name="Table_Date"><value>ቀን</value></data>
+  <data name="Table_Station"><value>ጣቢያ</value></data>
+  <data name="Table_Plate"><value>ሰሌዳ</value></data>
+  <data name="Table_Amount"><value>መጠን</value></data>
+</root>

@@ -1,0 +1,75 @@
+@model ReceiptSettings
+@{
+    ViewData["Title"] = "Receipt Template Settings";
+}
+<h2>Default Receipt Template</h2>
+<p class="text-muted">Applies to every station that hasn't set its own override. Manage per-station overrides from a station's <a asp-controller="Stations" asp-action="Index">Stations &amp; Despensors</a> page.</p>
+
+<form asp-action="Receipt" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="CompanyName" class="form-label"></label>
+            <input asp-for="CompanyName" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="CompanyLogoUrl" class="form-label">Logo URL</label>
+            <input asp-for="CompanyLogoUrl" class="form-control" placeholder="https://..." />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DisplayAddress" class="form-label">Address</label>
+            <input asp-for="DisplayAddress" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="DisplayPhone" class="form-label">Phone</label>
+            <input asp-for="DisplayPhone" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="DisplayEmail" class="form-label">Email</label>
+            <input asp-for="DisplayEmail" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Website" class="form-label"></label>
+            <input asp-for="Website" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="TaxNumber" class="form-label">Tax Number (TIN)</label>
+            <input asp-for="TaxNumber" class="form-control" />
+        </div>
+        <div class="col-md-12">
+            <label asp-for="ThankYouMessage" class="form-label"></label>
+            <input asp-for="ThankYouMessage" class="form-control" />
+        </div>
+        <div class="col-md-12">
+            <label asp-for="FooterMessage" class="form-label"></label>
+            <textarea asp-for="FooterMessage" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-md-12">
+            <label asp-for="ReturnPolicy" class="form-label"></label>
+            <textarea asp-for="ReturnPolicy" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="PaperWidth" class="form-label"></label>
+            <select asp-for="PaperWidth" class="form-select">
+                @foreach (var w in Enum.GetValues<ReceiptPaperWidth>())
+                {
+                    <option value="@w">@w</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="FontSizePt" class="form-label">Font Size (pt)</label>
+            <input asp-for="FontSizePt" type="number" class="form-control" />
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check">
+                <input asp-for="ShowQrCode" class="form-check-input" />
+                <label asp-for="ShowQrCode" class="form-check-label">Show QR Code</label>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-4">Save Template</button>
+</form>

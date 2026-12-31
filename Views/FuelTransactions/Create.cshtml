@@ -1,0 +1,196 @@
+@model FuelSaleViewModel
+@{
+    ViewData["Title"] = "Fuel Sale";
+}
+<h2>Fuel Sale — @Model.PlateNumber</h2>
+
+@if (Model.IsAllowed)
+{
+    <div class="alert alert-success">@Model.EligibilityMessage</div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <dl class="row">
+                <dt class="col-sm-4">Owner</dt><dd class="col-sm-8">@Model.OwnerName</dd>
+                <dt class="col-sm-4">Vehicle Type</dt><dd class="col-sm-8">@Model.VehicleTypeDisplay</dd>
+                <dt class="col-sm-4">Max Fuel Limit</dt><dd class="col-sm-8">@Model.MaximumFuelLimit</dd>
+            </dl>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" data-confirm="payment" data-confirm-detail-from="#payableSummary | #paymentMethodSelect option:checked">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <input type="hidden" asp-for="PlateNumber" />
+        <input type="hidden" asp-for="VehicleId" />
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="StationId" class="form-label"></label>
+                <select asp-for="StationId" id="stationSelect" class="form-select">
+                    <option value="">-- Select Station --</option>
+                    @foreach (var s in Model.Stations)
+                    {
+                        <option value="@s.Id">@s.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="StationId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PumpId" class="form-label"></label>
+                <select asp-for="PumpId" id="despensorSelect" class="form-select">
+                    <option value="">-- Select Station First --</option>
+                </select>
+                <span asp-validation-for="PumpId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="FuelTypeId" class="form-label"></label>
+                <select asp-for="FuelTypeId" id="fuelTypeSelect" class="form-select">
+                    <option value="">-- Select Fuel Type --</option>
+                    @foreach (var f in Model.FuelTypes)
+                    {
+                        <option value="@f.Id">@f.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="FuelTypeId" class="text-danger small"></span>
+                <div class="form-text" id="priceDisplay">Station price will appear here once station + fuel type are selected.</div>
+                <div class="form-text" id="feeDisplay" aria-live="polite"></div>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Quantity" class="form-label">Quantity (liters)</label>
+                <input asp-for="Quantity" type="number" step="0.01" class="form-control" id="quantityInput" />
+                <span asp-validation-for="Quantity" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="CustomerName" class="form-label"></label>
+                <input asp-for="CustomerName" class="form-control" placeholder="Optional" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ConfiguredPaymentMethodId" class="form-label">Payment method</label>
+                <select asp-for="ConfiguredPaymentMethodId" id="paymentMethodSelect" class="form-select" required>
+                    <option value="">-- Select payment method --</option>
+                    @foreach (var pm in Model.PaymentMethods) { <option value="@pm.Id" data-reference="@pm.RequiresReference">@pm.Name (@pm.Category)</option> }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PaymentReference" class="form-label">Payment reference / confirmation</label>
+                <input asp-for="PaymentReference" class="form-control" maxlength="150" autocomplete="off" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PaymentRemarks" class="form-label">Payment remarks</label>
+                <input asp-for="PaymentRemarks" class="form-control" maxlength="500" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DiscountAmount" class="form-label"></label>
+                <input asp-for="DiscountAmount" type="number" step="0.01" class="form-control" value="0" />
+            </div>
+        </div>
+
+        <p class="mt-3 fw-semibold" id="estimatedTotal"></p>
+        <span id="payableSummary" hidden></span>
+
+        <button type="submit" class="btn btn-success btn-lg mt-2">Record Sale &amp; Print Receipt</button>
+        <a asp-action="Search" class="btn btn-outline-secondary btn-lg mt-2">Cancel</a>
+    </form>
+}
+else
+{
+    <div class="alert alert-warning">@Model.EligibilityMessage</div>
+
+    <a class="btn btn-warning" asp-controller="Override" asp-action="Request" asp-route-vehicleId="@Model.VehicleId">
+        Request Manager Override
+    </a>
+    <a asp-action="Search" class="btn btn-outline-secondary">Back to Search</a>
+}
+
+@section Scripts {
+    <script>
+        async function loadDespensers(stationId, selectedDespensorId) {
+            const despensorSelect = document.getElementById('despensorSelect');
+            despensorSelect.innerHTML = '<option value="">Loading...</option>';
+            if (!stationId) {
+                despensorSelect.innerHTML = '<option value="">-- Select Station First --</option>';
+                return;
+            }
+            const response = await fetch(`/FuelTransactions/GetDespensers?stationId=${stationId}`);
+            const despensors = await response.json();
+            despensorSelect.innerHTML = '<option value="">-- Select Despensor --</option>' +
+                despensors.map(p => `<option value="${p.id}">${p.code}</option>`).join('');
+            if (selectedDespensorId) {
+                despensorSelect.value = selectedDespensorId;
+            }
+        }
+
+        document.getElementById('stationSelect')?.addEventListener('change', async function () {
+            await loadDespensers(this.value, null);
+            await updatePrice();
+        });
+
+        // Feature 2: pull the station's own current price rather than showing a global default.
+        let currentUnitPrice = 0;
+        let servicePerLiter = 0, taxPerLiter = 0, taxRatePercent = 0;
+        let serviceChargeEnabled = false, taxEnabled = false, taxCalculationMode = 'FixedPerLiter';
+
+        async function updatePrice() {
+            const stationId = document.getElementById('stationSelect')?.value;
+            const fuelTypeId = document.getElementById('fuelTypeSelect')?.value;
+            const priceDisplay = document.getElementById('priceDisplay');
+
+            if (!stationId || !fuelTypeId) {
+                priceDisplay.textContent = 'Station price will appear here once station + fuel type are selected.';
+                currentUnitPrice = 0; servicePerLiter=0; taxPerLiter=0; taxRatePercent=0;
+                serviceChargeEnabled=false; taxEnabled=false; taxCalculationMode='FixedPerLiter';
+                document.getElementById('feeDisplay').textContent='';
+                updateEstimatedTotal();
+                return;
+            }
+
+            const response = await fetch(`/FuelTransactions/GetPrice?stationId=${stationId}&fuelTypeId=${fuelTypeId}`);
+            const data = await response.json();
+            currentUnitPrice = data.price;
+            priceDisplay.textContent = `Price per liter: ${currentUnitPrice.toFixed(2)}`;
+            const feeResponse = await fetch(`/FuelTransactions/GetChargeRule?stationId=${stationId}&fuelTypeId=${fuelTypeId}`);
+            const fees = await feeResponse.json();
+            servicePerLiter=fees.serviceChargePerLiter; taxPerLiter=fees.taxPerLiter; taxRatePercent=fees.taxRatePercent;
+            serviceChargeEnabled=fees.serviceChargeEnabled; taxEnabled=fees.taxEnabled; taxCalculationMode=fees.taxCalculationMode;
+            const serviceLabel=serviceChargeEnabled ? `service/L ${fees.configuredServiceChargePerLiter.toFixed(4)}` : 'service charge disabled';
+            const taxLabel=!taxEnabled ? 'tax disabled' : taxCalculationMode==='Percentage' ? `tax ${taxRatePercent.toFixed(4)}% of fuel subtotal after discount` : `tax/L ${taxPerLiter.toFixed(4)}`;
+            document.getElementById('feeDisplay').textContent = `${serviceLabel}; ${taxLabel}`;
+            updateEstimatedTotal();
+        }
+
+        function updateEstimatedTotal() {
+            const qty = parseFloat(document.getElementById('quantityInput')?.value) || 0;
+            const totalEl = document.getElementById('estimatedTotal');
+            if (currentUnitPrice > 0 && qty > 0) {
+                const subtotal=qty*currentUnitPrice;
+                const discount=parseFloat(document.querySelector('[name="DiscountAmount"]')?.value)||0;
+                const service=serviceChargeEnabled ? qty*servicePerLiter : 0;
+                const taxableBase=Math.max(0,subtotal-discount);
+                const tax=!taxEnabled ? 0 : taxCalculationMode==='Percentage' ? taxableBase*taxRatePercent/100 : qty*taxPerLiter;
+                totalEl.textContent = `Fuel subtotal: ${subtotal.toFixed(2)} | Service charge: ${service.toFixed(2)} | Tax: ${tax.toFixed(2)} | Discount: ${discount.toFixed(2)} | Payable: ${(taxableBase+service+tax).toFixed(2)}`;
+                document.getElementById('payableSummary').textContent = `Payable: ${(taxableBase+service+tax).toFixed(2)}`;
+            } else {
+                totalEl.textContent = '';
+                document.getElementById('payableSummary').textContent = '';
+            }
+        }
+
+        document.getElementById('fuelTypeSelect')?.addEventListener('change', updatePrice);
+        document.getElementById('quantityInput')?.addEventListener('input', updateEstimatedTotal);
+        document.querySelector('[name="DiscountAmount"]')?.addEventListener('input', updateEstimatedTotal);
+        document.getElementById('paymentMethodSelect')?.addEventListener('change', function(){ const opt=this.options[this.selectedIndex]; const ref=document.getElementById('PaymentReference'); if(ref) ref.required=(opt?.dataset.reference||'').toLowerCase()==='true'; });
+
+        // If the form is redisplaying after a validation error, a station may already be
+        // selected server-side — reload its despensors and restore the previously chosen despensor
+        // instead of leaving the operator staring at "-- Select Station First --".
+        (function () {
+            const stationSelect = document.getElementById('stationSelect');
+            const preselectedStationId = stationSelect?.value;
+            const preselectedDespensorId = '@Model.PumpId' !== '0' ? '@Model.PumpId' : null;
+            if (preselectedStationId) {
+                loadDespensers(preselectedStationId, preselectedDespensorId).then(updatePrice);
+            }
+        })();
+    </script>
+}

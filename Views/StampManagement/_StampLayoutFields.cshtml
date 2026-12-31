@@ -1,0 +1,33 @@
+@model List<GasStationSystem.ViewModels.StampLayoutInput>
+@for (var i = 0; i < Model.Count; i++)
+{
+    var layout = Model[i];
+    var title = layout.DocumentType switch { "Invoice" => "Billing / fuel receipt", "OverrideRequest" => "Station override request", _ => "Trade Office response" };
+    <div class="col-xl-6">
+        <div class="card h-100 stamp-layout-card" data-index="@i">
+            <div class="card-header fw-semibold">@title — @layout.PaperSize</div>
+            <div class="card-body">
+                <input type="hidden" name="Layouts[@i].DocumentType" value="@layout.DocumentType" />
+                <input type="hidden" name="Layouts[@i].PaperSize" value="@layout.PaperSize" />
+                <div class="row g-2">
+                    <div class="col-sm-6"><label class="form-label">Placement</label><select name="Layouts[@i].Placement" class="form-select layout-placement"><option value="Top" selected="@(layout.Placement=="Top")">Top</option><option value="Bottom" selected="@(layout.Placement=="Bottom")">Bottom</option><option value="Both" selected="@(layout.Placement=="Both")">Top and bottom</option></select></div>
+                    <input type="hidden" name="Layouts[@i].Alignment" value="Center" /><div class="col-sm-6"><label class="form-label">Horizontal position</label><input class="form-control" value="Center" readonly /></div>
+                    <div class="col-sm-6"><label class="form-label">Width (mm)</label><input name="Layouts[@i].WidthMm" type="number" min="10" max="@(layout.PaperSize=="A4"?186:124)" step="0.5" value="@layout.WidthMm" class="form-control layout-width" required /></div>
+                    <div class="col-sm-6"><label class="form-label">Height (mm)</label><input name="Layouts[@i].HeightMm" type="number" min="8" max="@(layout.PaperSize=="A4"?120:60)" step="0.5" value="@layout.HeightMm" class="form-control" required /></div>
+                    <div class="col-3"><label class="form-label">Content spacing (mm)</label><input name="Layouts[@i].SpacingMm" type="number" min="0" max="30" step="0.5" value="@layout.SpacingMm" class="form-control" /></div>
+                    <div class="col-3"><label class="form-label">Top page margin</label><input name="Layouts[@i].MarginTopMm" type="number" min="0" max="30" step="0.5" value="@layout.MarginTopMm" class="form-control" /></div>
+                    <div class="col-3"><label class="form-label">Bottom page margin</label><input name="Layouts[@i].MarginBottomMm" type="number" min="0" max="30" step="0.5" value="@layout.MarginBottomMm" class="form-control" /></div>
+                    <div class="col-3"><label class="form-label">Left margin</label><input name="Layouts[@i].MarginLeftMm" type="number" min="0" max="30" step="0.5" value="@layout.MarginLeftMm" class="form-control" /></div>
+                    <div class="col-3"><label class="form-label">Right margin</label><input name="Layouts[@i].MarginRightMm" type="number" min="0" max="30" step="0.5" value="@layout.MarginRightMm" class="form-control" /></div>
+                </div>
+                <div class="stamp-preview mt-3 @(layout.PaperSize=="A4"?"preview-a4":"preview-a5")" data-placement="@layout.Placement" data-alignment="@layout.Alignment">
+                    <div class="preview-stamp preview-top"></div><div class="preview-content">Document content preview · @layout.PaperSize</div><div class="preview-stamp preview-bottom"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<style>
+.stamp-preview{height:150px;border:1px solid #bbb;background:#fff;position:relative;padding:5px;color:#777;font-size:11px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.preview-a4{aspect-ratio:210/297}.preview-a5{aspect-ratio:148/210}.preview-content{flex:1;border-top:1px dashed #ddd;border-bottom:1px dashed #ddd;display:grid;place-items:center;margin:4px 0}.preview-stamp{height:27px;display:none;background-repeat:no-repeat;background-size:contain;background-position:center}.preview-top,.preview-bottom{width:100%}.stamp-preview[data-placement="Top"] .preview-top,.stamp-preview[data-placement="Both"] .preview-top,.stamp-preview[data-placement="Bottom"] .preview-bottom,.stamp-preview[data-placement="Both"] .preview-bottom{display:block}.stamp-preview[data-alignment="Left"] .preview-stamp{background-position:left center}.stamp-preview[data-alignment="Center"] .preview-stamp{background-position:center}.stamp-preview[data-alignment="Right"] .preview-stamp{background-position:right center}
+</style>

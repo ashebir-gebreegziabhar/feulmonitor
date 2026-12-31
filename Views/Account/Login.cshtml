@@ -1,0 +1,84 @@
+@model GasStationSystem.Controllers.LoginViewModel
+@{
+    ViewData["Title"] = Localizer["Login_Title"];
+    Layout = "_AuthLayout";
+    var brandTitle = ViewBag.LoginBrandTitle as string ?? "PetroCore";
+    var brandSubtitle = ViewBag.LoginBrandSubtitle as string ?? "3-Day Refill Guard";
+}
+
+<div class="auth-lang-switch dropdown">
+    <button class="dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        <i class="bi bi-globe2"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+            <form asp-controller="Language" asp-action="SetLanguage" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="culture" value="en-US" />
+                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                <button type="submit" class="dropdown-item">English</button>
+            </form>
+        </li>
+        <li>
+            <form asp-controller="Language" asp-action="SetLanguage" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="culture" value="am" />
+                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                <button type="submit" class="dropdown-item">አማርኛ (Amharic)</button>
+            </form>
+        </li>
+    </ul>
+</div>
+
+<div class="auth-card">
+    <div class="auth-logo-badge"><i class="bi bi-fuel-despensor-fill"></i></div>
+    <div class="auth-brand-title">@brandTitle</div>
+    <div class="auth-brand-subtitle">@brandSubtitle · @Localizer["Brand_Tagline"]</div>
+
+    <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+        <label asp-for="Email" class="auth-field-label">@Localizer["Login_Email"]</label>
+        <div class="auth-input-group">
+            <span class="auth-input-icon"><i class="bi bi-envelope-fill"></i></span>
+            <input asp-for="Email" placeholder="you@company.com" autocomplete="username" />
+        </div>
+        <span asp-validation-for="Email" class="text-danger small"></span>
+
+        <label asp-for="Password" class="auth-field-label">@Localizer["Login_Password"]</label>
+        <div class="auth-input-group">
+            <span class="auth-input-icon"><i class="bi bi-lock-fill"></i></span>
+            <input asp-for="Password" type="password" id="passwordInput" placeholder="••••••••" autocomplete="current-password" />
+            <button type="button" class="auth-toggle-visibility" id="togglePasswordBtn" aria-label="Toggle password visibility">
+                <i class="bi bi-eye-fill" id="toggleIcon"></i>
+            </button>
+        </div>
+        <span asp-validation-for="Password" class="text-danger small"></span>
+
+        <label class="auth-remember">
+            <input asp-for="RememberMe" class="form-check-input" style="margin:0;" />
+            @Localizer["Login_RememberMe"]
+        </label>
+
+        <button type="submit" class="auth-submit-btn">
+            <i class="bi bi-box-arrow-in-right"></i> @Localizer["Login_Button"]
+        </button>
+    </form>
+</div>
+
+<p class="auth-footer-note">
+    <i class="bi bi-shield-check"></i> @Localizer["Footer_Engine"]
+</p>
+
+@section Scripts {
+    <script>
+        document.getElementById('togglePasswordBtn')?.addEventListener('click', function () {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('toggleIcon');
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            icon.className = isHidden ? 'bi bi-eye-slash-fill' : 'bi bi-eye-fill';
+        });
+    </script>
+}

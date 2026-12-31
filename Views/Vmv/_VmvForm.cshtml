@@ -1,0 +1,93 @@
+@* Shared form fields for VMV Create and Edit views *@
+@model GasStationSystem.ViewModels.VmvFormViewModel
+@using GasStationSystem.Models
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Name" class="form-label fw-semibold"></label>
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label fw-semibold"></label>
+        <textarea asp-for="Description" class="form-control" rows="2"
+                  placeholder="Optional — describe when or why this rule applies."></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="VerificationMethod" class="form-label fw-semibold"></label>
+        <select asp-for="VerificationMethod" class="form-select"
+                asp-items="Html.GetEnumSelectList<GasStationSystem.Models.VmvVerificationMethod>()"></select>
+        <span asp-validation-for="VerificationMethod" class="text-danger small"></span>
+        <div class="form-text">Primary identity check performed at the POS.</div>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Priority" class="form-label fw-semibold"></label>
+        <input asp-for="Priority" type="number" min="0" max="9999" class="form-control" />
+        <span asp-validation-for="Priority" class="text-danger small"></span>
+        <div class="form-text">Higher value = evaluated first when multiple rules match.</div>
+    </div>
+
+    <div class="col-12">
+        <div class="fw-semibold mb-2">Additional Verification Checks</div>
+        <div class="d-flex gap-4 flex-wrap">
+            <div class="form-check">
+                </label>
+            </div>
+            <div class="form-check">
+                <input asp-for="RequireQrCode" class="form-check-input" type="checkbox" />
+                <label asp-for="RequireQrCode" class="form-check-label">
+                    <i class="bi bi-qr-code me-1 text-primary"></i> Require QR Code
+                </label>
+            </div>
+            <div class="form-check">
+                <input asp-for="RequireDriverVerification" class="form-check-input" type="checkbox" />
+                <label asp-for="RequireDriverVerification" class="form-check-label">
+                    <i class="bi bi-person-badge me-1 text-primary"></i> Require Driver Verification
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12"><hr class="my-1" /></div>
+    <div class="col-12">
+        <div class="fw-semibold mb-1">Scope (optional — leave blank to apply globally)</div>
+        <div class="form-text mb-2">Restrict this rule to a specific station, fuel type, or vehicle category. All blank = applies to every transaction.</div>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="StationId" class="form-label fw-semibold"></label>
+        <select asp-for="StationId" class="form-select">
+            <option value="">— All Stations —</option>
+            @foreach (var s in Model.Stations)
+            {
+                <option value="@s.Id" selected="@(Model.StationId == s.Id)">@s.Name</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="FuelTypeId" class="form-label fw-semibold"></label>
+        <select asp-for="FuelTypeId" class="form-select">
+            <option value="">— All Fuel Types —</option>
+            @foreach (var f in Model.FuelTypes)
+            {
+                <option value="@f.Id" selected="@(Model.FuelTypeId == f.Id)">@f.Name</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="VehicleCategory" class="form-label fw-semibold"></label>
+        <input asp-for="VehicleCategory" class="form-control" placeholder="e.g. Truck, Sedan" />
+        <span asp-validation-for="VehicleCategory" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="IsActive" class="form-check-label fw-semibold">Active (rule is enforced)</label>
+        </div>
+    </div>
+</div>

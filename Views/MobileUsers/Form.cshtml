@@ -1,0 +1,42 @@
+@model MobileUserEditViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit Mobile User" : "Create Mobile User";
+}
+<div class="mb-4">
+    <h1 class="h3 mb-1">@ViewData["Title"]</h1>
+    <p class="text-muted mb-0">Mobile accounts use the existing Identity system and are restricted to their assigned station and explicitly granted API capabilities.</p>
+</div>
+<div class="pc-panel">
+    <form asp-action="@(Model.IsEdit ? "Edit" : "Create")" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        @if (Model.IsEdit) { <input asp-for="UserId" type="hidden" /> }
+        <div class="row g-3">
+            <div class="col-md-6"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" autocomplete="name" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+            <div class="col-md-6"><label asp-for="Username" class="form-label"></label><input asp-for="Username" class="form-control" autocomplete="username" /><span asp-validation-for="Username" class="text-danger"></span></div>
+            <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="email" /><span asp-validation-for="Email" class="text-danger"></span></div>
+            <div class="col-md-6"><label asp-for="PhoneNumber" class="form-label"></label><input asp-for="PhoneNumber" class="form-control" autocomplete="tel" /><span asp-validation-for="PhoneNumber" class="text-danger"></span></div>
+            <div class="col-md-6"><label asp-for="StationId" class="form-label"></label><select asp-for="StationId" class="form-select"><option value="">Select station</option>@foreach (var station in Model.Stations) { <option value="@station.Id">@station.Name</option> }</select><span asp-validation-for="StationId" class="text-danger"></span></div>
+            <div class="col-md-6"><label asp-for="Role" class="form-label"></label><select asp-for="Role" class="form-select">@foreach (var role in Model.Roles) { <option value="@role.Name">@role.Label</option> }</select><span asp-validation-for="Role" class="text-danger"></span></div>
+            @if (!Model.IsEdit)
+            {
+                <div class="col-md-6"><label asp-for="NewPassword" class="form-label">Initial password</label><input asp-for="NewPassword" type="password" class="form-control" autocomplete="new-password" minlength="8" /><span asp-validation-for="NewPassword" class="text-danger"></span><div class="form-text">Identity password policy applies. Share the initial password securely.</div></div>
+            }
+            <div class="col-md-6 d-flex align-items-end"><div class="form-check form-switch mb-2"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Account active</label></div></div>
+        </div>
+
+        <hr class="my-4" />
+        <fieldset>
+            <legend class="h5">Mobile API permissions</legend>
+            <p class="text-muted small">Permissions are checked against current server-side grants on every mobile API request. Station access is separately limited to the station selected above.</p>
+            <div class="row g-2">
+                @foreach (var permission in Model.PermissionOptions)
+                {
+                    <div class="col-md-6"><label class="form-check border rounded-3 p-3 ps-5 h-100"><input class="form-check-input" type="checkbox" name="Permissions" value="@permission.Key" checked="@(Model.Permissions.Contains(permission.Key) ? "checked" : null)" /><span class="form-check-label">@permission.Label</span></label></div>
+                }
+            </div>
+            <span asp-validation-for="Permissions" class="text-danger"></span>
+        </fieldset>
+        <div class="d-flex flex-wrap gap-2 mt-4"><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save Mobile User</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+    </form>
+</div>

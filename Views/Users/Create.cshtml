@@ -1,0 +1,145 @@
+@* @model CreateAdminViewModel
+@{
+    ViewData["Title"] = "Register Station Operator";
+}
+<h2>Create Station Operator</h2>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="PhoneNumber" class="form-label"></label>
+            <input asp-for="PhoneNumber" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Username" class="form-label"></label>
+            <input asp-for="Username" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Username" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+            <div class="form-text">At least 8 characters.</div>
+        </div>
+        <div class="col-md-4">
+            <input name="Role" type="hidden" value="0" />
+            <label class="form-label">Role</label><div class="form-control-plaintext">Station Operator</div>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="PrimaryStationId" class="form-label"></label>
+            <select asp-for="PrimaryStationId" class="form-select">
+                <option value="">-- Select Station --</option>
+                @foreach (var s in Model.Stations)
+                {
+                    <option value="@s.Id">@s.Name</option>
+                }
+            </select>
+            <span asp-validation-for="PrimaryStationId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AdditionalStationIds" class="form-label">Additional Stations (optional)</label>
+            <select asp-for="AdditionalStationIds" class="form-select" multiple size="4">
+                @foreach (var s in Model.Stations)
+                {
+                    <option value="@s.Id">@s.Name</option>
+                }
+            </select>
+            <div class="form-text">Ctrl/Cmd-click to select more than one. Only needed if this administrator manages multiple stations.</div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-4">Create Account</button>
+</form> *@
+@model CreateAdminViewModel
+@{
+    ViewData["Title"] = "Register Station Operator";
+}
+
+<h2>Create Station Operator</h2>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" id="emailInput" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="PhoneNumber" class="form-label"></label>
+            <input asp-for="PhoneNumber" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Username" class="form-label"></label>
+            <input asp-for="Username" id="usernameInput" class="form-control bg-light" autocomplete="off" readonly />
+            <span asp-validation-for="Username" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+            <div class="form-text">At least 8 characters.</div>
+        </div>
+        <div class="col-md-4">
+            <input name="Role" type="hidden" value="0" />
+            <label class="form-label">Role</label>
+            <div class="form-control-plaintext">Station Operator</div>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="PrimaryStationId" class="form-label"></label>
+            <select asp-for="PrimaryStationId" class="form-select">
+                <option value="">-- Select Station --</option>
+                @foreach (var s in Model.Stations)
+                {
+                    <option value="@s.Id">@s.Name</option>
+                }
+            </select>
+            <span asp-validation-for="PrimaryStationId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AdditionalStationIds" class="form-label">Additional Stations (optional)</label>
+            <select asp-for="AdditionalStationIds" class="form-select" multiple size="4">
+                @foreach (var s in Model.Stations)
+                {
+                    <option value="@s.Id">@s.Name</option>
+                }
+            </select>
+            <div class="form-text">Ctrl/Cmd-click to select more than one. Only needed if this administrator manages multiple stations.</div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-4">Create Account</button>
+</form>
+
+@section Scripts {
+    <script>
+        const emailInput = document.getElementById('emailInput');
+        const usernameInput = document.getElementById('usernameInput');
+
+        emailInput.addEventListener('input', function() {
+            usernameInput.value = emailInput.value;
+        });
+    </script>
+}

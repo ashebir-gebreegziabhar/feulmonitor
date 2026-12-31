@@ -1,0 +1,55 @@
+@model Station
+@{
+    ViewData["Title"] = "Register Station";
+}
+<h2>Register Fuel Station</h2>
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="StationCode" class="form-label">Station Code</label>
+            <input asp-for="StationCode" class="form-control" placeholder="e.g. STN-001" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Region" class="form-label"></label>
+            <input asp-for="Region" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="City" class="form-label"></label>
+            <input asp-for="City" class="form-control" />
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Address" class="form-label"></label>
+            <input asp-for="Address" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Phone" class="form-label"></label>
+            <input asp-for="Phone" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="TaxRatePercent" class="form-label">Tax Rate (%)</label>
+            <input asp-for="TaxRatePercent" type="number" step="0.01" class="form-control" />
+        </div>
+
+        <partial name="_LocationPicker" model="Model" />
+@if (User.IsInRole(Roles.SuperAdministrator))
+{
+        <div class="col-12"><label for="stampImage" class="form-label">Official station stamp @(ViewBag.StationStampRequired == true ? "(required)" : "(optional)")</label>
+                <input type="file" id="stampImage" name="stampImage" class="form-control" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" @(ViewBag.StationStampRequired == true ? "required" : null) />
+                <div class="form-text">PNG with transparency, JPEG, or WebP; maximum 5 MB. Preview before saving.</div><img id="stampPreview" alt="Station stamp preview" class="mt-2" style="display:none;max-width:220px;max-height:140px;object-fit:contain" />
+                <span class="text-danger">@Html.ValidationMessage("stampImage")</span>
+        </div>
+}
+    </div>
+    <button type="submit" class="btn btn-primary mt-4">Create Station</button>
+</form>
+<script>document.getElementById('stampImage')?.addEventListener('change',e=>{const f=e.target.files?.[0],img=document.getElementById('stampPreview');if(!f)return;img.src=URL.createObjectURL(f);img.style.display='block';});</script>

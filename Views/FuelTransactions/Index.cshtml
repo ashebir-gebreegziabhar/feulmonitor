@@ -1,0 +1,33 @@
+@model List<FuelTransaction>
+@{
+    ViewData["Title"] = "Fuel Transactions";
+}
+<h2>Fuel Transaction History</h2>
+
+<form method="get" class="row g-2 mb-3"><div class="col-md-2"><label class="form-label">From</label><input class="form-control" type="date" name="from" value="@Context.Request.Query["from"]" /></div><div class="col-md-2"><label class="form-label">To</label><input class="form-control" type="date" name="to" value="@Context.Request.Query["to"]" /></div><div class="col-md-3"><label class="form-label">Payment method</label><select class="form-select" name="paymentMethod"><option value="">All</option>@foreach(string pm in (List<string>)ViewBag.PaymentMethods){<option selected="@(ViewBag.SelectedPaymentMethod==pm)">@pm</option>}</select></div><div class="col-md-2"><label class="form-label">Status</label><select class="form-select" name="paymentStatus"><option value="">All</option><option>Completed</option><option>Pending</option><option>Failed</option></select></div><div class="col-md-2"><label class="form-label">Station</label><select class="form-select" name="stationId"><option value="">All visible</option>@foreach(var st in (List<StationOption>)ViewBag.ReportStations){<option value="@st.Id" selected="@(ViewBag.StationId==st.Id)">@st.Name</option>}</select></div><div class="col-md-2"><button class="btn btn-primary mt-4">Filter payments</button></div></form><table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>Receipt #</th>
+            <th>Plate Number</th>
+            <th>Station</th>
+            <th>Fuel Type</th>
+            <th>Quantity</th><th>Fuel subtotal</th><th>Service charge</th><th>Tax</th><th>Tax setting</th><th>Payment method/category</th><th>Reference</th><th>Payment status</th>
+            <th>Total</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var t in Model)
+        {
+            <tr>
+                <td class="mono code-gold">@t.ReceiptNumber</td>
+                <td class="mono fw-semibold">@t.Vehicle?.PlateNumber</td>
+                <td>@t.Station?.Name</td>
+                <td>@t.FuelType?.Name</td>
+                <td>@t.Quantity</td><td>@(t.Quantity*t.UnitPrice)</td><td>@t.ServiceChargeAmount<br /><small class="text-muted">@(t.ServiceChargeEnabledSnapshot ? $"{t.ConfiguredServiceChargePerLiterSnapshot:0.0000}/L" : "disabled")</small></td><td>@t.TaxAmount</td><td>@(!t.TaxEnabledSnapshot ? "disabled" : t.TaxCalculationModeSnapshot == TaxCalculationModes.Percentage ? $"{t.TaxRatePercentSnapshot:0.0000}%" : $"{t.TaxConfiguredValueSnapshot:0.0000}/L")</td><td>@t.PaymentMethodName (@t.PaymentMethodCategory)</td><td>@t.PaymentReference</td><td>@t.PaymentStatus</td>
+                <td>@t.Total.ToString("C")</td>
+                <td>@t.TransactionDate.ToString("yyyy-MM-dd HH:mm")</td>
+            </tr>
+        }
+    </tbody>
+</table>

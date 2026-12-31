@@ -1,0 +1,131 @@
+@model RefillReportFilterViewModel
+@{
+    ViewData["Title"] = "Refill Reports";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Customizable Vehicle Refill Reports</h2>
+    <div>
+        <a asp-action="ExportExcel" asp-all-route-data="@GetRouteData()" class="btn btn-outline-primary btn-sm" data-confirm="generate" data-confirm-subject="the Excel report" data-confirm-message="Are you sure you want to generate {subject} using the current filters?" data-confirm-button="Yes, generate"><i class="bi bi-file-earmark-excel"></i> Export Excel</a>
+        <a asp-action="ExportPdf" asp-all-route-data="@GetRouteData()" class="btn btn-outline-primary btn-sm" data-confirm="generate" data-confirm-subject="the PDF report" data-confirm-message="Are you sure you want to generate {subject} using the current filters?" data-confirm-button="Yes, generate"><i class="bi bi-file-earmark-pdf"></i> Export PDF</a>
+        <button onclick="window.print()" class="btn btn-outline-secondary btn-sm"><i class="bi bi-printer"></i> Print</button>
+    </div>
+</div>
+
+<form method="get" class="row g-2 mb-3 d-print-none">
+    <div class="col-md-2">
+        <label class="form-label small">From</label>
+        <input type="date" name="From" class="form-control form-control-sm" value="@Model.From?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">To</label>
+        <input type="date" name="To" class="form-control form-control-sm" value="@Model.To?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Station</label>
+        <select name="StationId" class="form-select form-select-sm">
+            <option value="">All</option>
+            @foreach (var s in Model.Stations)
+            {
+                <option value="@s.Id" selected="@(Model.StationId == s.Id)">@s.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Fuel Type</label>
+        <select name="FuelTypeId" class="form-select form-select-sm">
+            <option value="">All</option>
+            @foreach (var f in Model.FuelTypes)
+            {
+                <option value="@f.Id" selected="@(Model.FuelTypeId == f.Id)">@f.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Status</label>
+        <select name="Status" class="form-select form-select-sm">
+            <option value="">All</option>
+            @foreach (var s in Enum.GetValues<RefillReportStatus>())
+            {
+                <option value="@s" selected="@(Model.Status == s)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Plate Search</label>
+        <input type="text" name="PlateSearch" class="form-control form-control-sm" value="@Model.PlateSearch" />
+    </div>
+
+    <div class="col-12 mt-2">
+        <div class="btn-group btn-group-sm" role="group">
+            <button type="button" class="btn btn-outline-secondary" onclick="setRange(1)">Today</button>
+            <button type="button" class="btn btn-outline-secondary" onclick="setRange(7)">Weekly</button>
+            <button type="button" class="btn btn-outline-secondary" onclick="setRange(30)">Monthly</button>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+    </div>
+</form>
+
+<p class="text-muted small">@Model.Rows.Count result(s)</p>
+
+<table class="table table-striped table-sm">
+    <thead>
+        <tr>
+            <th>Date/Time</th><th>Plate</th><th>Owner/Dept</th><th>Fuel</th><th>Qty</th>
+            <th>Service /L</th><th>Service charge</th><th>Cost</th><th>Station</th><th>Despensor</th><th>Status</th><th>Approval Info</th>
+            <th>Operator</th><th>Remaining</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model.Rows)
+        {
+            <tr>
+                <td>@r.EventDateTime.ToString("yyyy-MM-dd HH:mm")</td>
+                <td class="mono fw-semibold">@r.PlateNumber</td>
+                <td>@r.OwnerOrDepartment</td>
+                <td>@r.FuelType</td>
+                <td>@r.QuantityDispensed</td>
+                <td>@(r.ServiceChargePerLiter?.ToString("0.0000") ?? "-")</td>
+                <td>@(r.ServiceChargeAmount?.ToString("N2") ?? "-")</td>
+                <td>@(r.FuelCost?.ToString("C") ?? "-")</td>
+                <td>@r.StationName</td>
+                <td>@r.PumpNumber</td>
+                <td>
+                    <span class="badge bg-@(r.Status == RefillReportStatus.Successful || r.Status == RefillReportStatus.OverrideApproved ? "success" : r.Status == RefillReportStatus.Blocked || r.Status == RefillReportStatus.OverrideRejected ? "danger" : "warning")">
+                        @r.Status
+                    </span>
+                </td>
+                <td class="small">@r.ApprovalInfo</td>
+                <td>@r.OperatorOrCashier</td>
+                <td class="small">@r.RemainingRestrictionDisplay</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@functions {
+    // Rebuilds current filter as a route-value dictionary so export links carry the same filters.
+    public Dictionary<string, string?> GetRouteData()
+    {
+        return new Dictionary<string, string?>
+        {
+            ["From"] = Model.From?.ToString("yyyy-MM-dd"),
+            ["To"] = Model.To?.ToString("yyyy-MM-dd"),
+            ["StationId"] = Model.StationId?.ToString(),
+            ["FuelTypeId"] = Model.FuelTypeId?.ToString(),
+            ["Status"] = Model.Status?.ToString(),
+            ["PlateSearch"] = Model.PlateSearch
+        };
+    }
+}
+
+@section Scripts {
+    <script>
+        function setRange(days) {
+            const to = new Date();
+            const from = new Date();
+            from.setDate(to.getDate() - (days - 1));
+            document.querySelector('input[name="From"]').value = from.toISOString().slice(0, 10);
+            document.querySelector('input[name="To"]').value = to.toISOString().slice(0, 10);
+        }
+    </script>
+}

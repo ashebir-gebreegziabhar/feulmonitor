@@ -1,0 +1,60 @@
+@model OverrideRequest
+@{
+    var size = (string)(ViewBag.PaperSize ?? "A4");
+    var layout = ViewBag.StampLayout as StampDocumentLayout;
+    var approved = Model.Status == OverrideStatus.Approved;
+    var officeStamp = !string.IsNullOrWhiteSpace(Model.ApprovalStampUrlSnapshot);
+    var stationStamp = approved && !string.IsNullOrWhiteSpace(Model.RequestStationStampUrlSnapshot);
+    var top = officeStamp && (layout?.Placement is "Top" or "Both");
+    var bottom = officeStamp && (layout?.Placement is "Bottom" or "Both");
+    ViewData["Title"] = approved ? "Override Authorization" : "Trade Office Decision Response";
+}
+<div class="d-print-none mb-3 d-flex gap-2 flex-wrap">
+    <a class="btn btn-outline-secondary btn-sm" asp-action="PrintApproval" asp-route-id="@Model.Id" asp-route-paperSize="A4">A4 preview</a>
+    <a class="btn btn-outline-secondary btn-sm" asp-action="PrintApproval" asp-route-id="@Model.Id" asp-route-paperSize="A5">A5 preview</a>
+    <a class="btn btn-outline-primary btn-sm" asp-action="ExportResponsePdf" asp-route-id="@Model.Id" asp-route-paperSize="@size">Download @size PDF</a>
+    @if (approved) { <a class="btn btn-success btn-sm" asp-action="AuthorizationDocument" asp-route-id="@Model.Id">Download generated authorization</a> }
+    <button class="btn btn-primary btn-sm" onclick="window.print()">Print response</button>
+</div>
+<section class="document @size.ToLowerInvariant()">
+    @if (stationStamp)
+    {
+        <div class="stamp-slot stamp-pair">
+            <div><img src="@Model.RequestStationStampUrlSnapshot" alt="Originating station stamp" /><small>Originating station</small></div>
+            <div><img src="@Model.ApprovalStampUrlSnapshot" alt="Official Trade Office stamp" /><small>Trade Office</small></div>
+        </div>
+    }
+    else if (top)
+    {
+        <div class="stamp-slot stamp-top" style="padding-top:@(layout!.MarginTopMm)mm;padding-bottom:@(layout.SpacingMm)mm;padding-left:@(layout.MarginLeftMm)mm;padding-right:@(layout.MarginRightMm)mm"><img src="@Model.ApprovalStampUrlSnapshot" style="width:@(layout.WidthMm)mm;height:@(layout.HeightMm)mm" alt="Official Trade Office stamp" /></div>
+    }
+    <div class="document-content">
+        <h1>Trade Office — @(approved ? "Approved" : "Rejected") Early Refuel Override Response</h1>
+        <p><b>Request reference:</b> @Model.RequestReferenceNumber</p>
+        <p><b>Decision reference:</b> @Model.ApprovalReferenceNumber</p>
+        <p><b>Decision:</b> <strong>@Model.Status</strong></p>
+        <p><b>Decision date:</b> @Model.ReviewedAt?.ToString("yyyy-MM-dd HH:mm") UTC</p>
+        <p><b>Responding Super Admin:</b> @ViewBag.ApproverName</p>
+        <p><b>Requesting station:</b> @ViewBag.StationName</p>
+        <p><b>Requesting controller:</b> @ViewBag.RequesterName</p>
+        <p><b>Vehicle registration:</b> @(Model.RegistrationNumberSnapshot ?? Model.Vehicle?.PlateNumber)</p>
+        <p><b>Vehicle category:</b> @Model.Vehicle?.VehicleCategory?.Name</p>
+        <p><b>Fuel type:</b> @Model.Vehicle?.FuelType?.Name</p>
+        <p><b>Restriction period:</b> @Model.RestrictionStartedAt?.ToString("yyyy-MM-dd HH:mm") UTC – @Model.RestrictionEndsAt?.ToString("yyyy-MM-dd HH:mm") UTC</p>
+        <p><b>Requested release:</b> @((Model.RequestedReleaseAt ?? Model.RequestedAt).ToString("yyyy-MM-dd HH:mm")) UTC</p>
+        <p><b>Requested quantity:</b> @Model.RequestedQuantity</p>
+        <p><b>Override reason:</b> @Model.Reason</p>
+        <p><b>Detailed justification:</b> @Model.DetailedJustification</p>
+        <p><b>Decision remarks:</b> @Model.ReviewNotes</p>
+        <p><b>Submitted:</b> @((Model.SubmittedAt ?? Model.RequestedAt).ToString("yyyy-MM-dd HH:mm")) UTC</p>
+        <div class="signature">Trade Office authorized signature: _________________________________ &nbsp; Date: @Model.ReviewedAt?.ToString("yyyy-MM-dd")</div>
+    </div>
+    @if (bottom && !stationStamp)
+    {
+        <div class="stamp-slot stamp-bottom" style="padding-top:@(layout!.SpacingMm)mm;padding-bottom:@(layout.MarginBottomMm)mm;padding-left:@(layout.MarginLeftMm)mm;padding-right:@(layout.MarginRightMm)mm"><img src="@Model.ApprovalStampUrlSnapshot" style="width:@(layout.WidthMm)mm;height:@(layout.HeightMm)mm" alt="Official Trade Office stamp" /></div>
+    }
+</section>
+<style>
+.document{background:#fff;color:#111;box-sizing:border-box;margin:auto;padding:12mm;font-family:var(--font-sans);font-size:11pt;line-height:1.4;min-height:210mm;display:flex;flex-direction:column}.document h1{font-size:18pt;margin-bottom:8mm}.a4{width:210mm;min-height:297mm}.a5{width:148mm;min-height:210mm;font-size:10.5pt}.a5 h1{font-size:16pt}.document-content{flex:1}.stamp-slot{width:100%;box-sizing:border-box;display:flex;justify-content:center;align-items:center;flex:none}.stamp-slot img{display:block;object-fit:contain;max-width:100%;break-inside:avoid}.stamp-bottom{margin-top:auto}.stamp-pair{gap:18mm;padding:0 10mm 10mm}.stamp-pair>div{display:flex;flex-direction:column;align-items:center;gap:1mm}.stamp-pair img{width:52mm;height:26mm}.stamp-pair small{font-size:8pt;color:#555}.signature{margin-top:16mm;padding-top:4mm;border-top:1px solid #999}
+@@media print{@@page{size:@size portrait;margin:0}.app-sidebar,.app-topbar,.app-footer,.d-print-none{display:none!important}.document{margin:0;padding:12mm;min-height:297mm}.a5{min-height:210mm}}
+</style>

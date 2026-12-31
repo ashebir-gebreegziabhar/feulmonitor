@@ -1,0 +1,62 @@
+@model ThresholdFormViewModel
+@{
+    ViewData["Title"] = "New Refill Threshold Rule";
+}
+<h2>New Refill Threshold Rule</h2>
+<p class="text-muted">Fill in <strong>only one</strong> scope field below (vehicle, category, fuel type, or station). Leave the rest blank — the most specific match wins at refill time.</p>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-3">
+            <label asp-for="VehicleId" class="form-label">Specific Vehicle</label>
+            <select asp-for="VehicleId" class="form-select">
+                <option value="">-- none --</option>
+                @foreach (var v in Model.Vehicles)
+                {
+                    <option value="@v.Id">@v.PlateNumber</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="VehicleCategory" class="form-label">Vehicle Category</label>
+            <input asp-for="VehicleCategory" class="form-control" placeholder="e.g. Truck" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="FuelTypeId" class="form-label">Fuel Type</label>
+            <select asp-for="FuelTypeId" class="form-select">
+                <option value="">-- none --</option>
+                @foreach (var f in Model.FuelTypes)
+                {
+                    <option value="@f.Id">@f.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="StationId" class="form-label">Station</label>
+            <select asp-for="StationId" class="form-select">
+                <option value="">-- none --</option>
+                @foreach (var s in Model.Stations)
+                {
+                    <option value="@s.Id">@s.Name</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="MinimumTankLevelAfterRefill" class="form-label"></label>
+            <input asp-for="MinimumTankLevelAfterRefill" type="number" step="0.01" class="form-control" />
+            <div class="form-text">The station tank must retain at least this much stock after dispensing.</div>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="MaxQuantityPerRefill" class="form-label">Max Quantity Per Refill (optional)</label>
+            <input asp-for="MaxQuantityPerRefill" type="number" step="0.01" class="form-control" />
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-4">Create Rule</button>
+</form>

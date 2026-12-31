@@ -1,0 +1,3 @@
+@model List<Station>
+@{ ViewData["Title"]="Stamp Management"; var stamps=(Dictionary<int,DocumentStamp>)ViewBag.Stamps; }
+<div class="d-flex justify-content-between"><h2>Gas Station Stamps</h2>@if(User.IsInRole(Roles.SuperAdministrator)){<a asp-action="TradeOffice" class="btn btn-outline-primary">Trade Office Stamp</a>}</div><table class="table"><thead><tr><th>Station</th><th>Stamp</th><th>Status</th><th></th></tr></thead><tbody>@foreach(var s in Model){var ok=stamps.TryGetValue(s.Id,out var stamp);<tr><td>@s.Name</td><td>@(ok?"Configured":"Not configured")</td><td>@(ok && stamp!.IsActive?"Active":"Inactive")</td><td><a class="btn btn-sm btn-primary" asp-action="Station" asp-route-stationId="@s.Id">Configure</a></td></tr>}</tbody></table>

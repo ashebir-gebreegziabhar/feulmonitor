@@ -1,0 +1,40 @@
+@model List<TankBalanceRow>
+@{
+    ViewData["Title"] = "Underground Tank Inventory";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Underground Tank Inventory</h2>
+    <div>
+        @if (User.IsInRole(Roles.TradeOfficeController)) { <a asp-action="RecordDelivery" class="btn btn-primary btn-sm">+ Record Delivery</a> }
+        <a asp-action="Deliveries" class="btn btn-outline-secondary btn-sm">Delivery History</a>
+    </div>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Station</th><th>Tank</th><th>Fuel</th><th>Balance</th><th>Opening (Today)</th>
+            <th>Received Today</th><th>Sold Today</th><th>Sold This Month</th><th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            <tr class="@(row.IsCriticalStock ? "table-danger" : row.IsLowStock ? "table-warning" : "")">
+                <td>@row.StationName</td>
+                <td class="mono">@row.TankCode</td>
+                <td>@row.FuelTypeName</td>
+                <td class="fw-bold">@row.CurrentLevel / @row.Capacity</td>
+                <td>@row.OpeningStockToday</td>
+                <td>@row.ReceivedToday</td>
+                <td>@row.SoldToday</td>
+                <td>@row.SoldThisMonth</td>
+                <td>
+                    @if (row.IsCriticalStock) { <span class="badge bg-danger">Critical</span> }
+                    else if (row.IsLowStock) { <span class="badge bg-warning">Low</span> }
+                    else { <span class="badge bg-success">OK</span> }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

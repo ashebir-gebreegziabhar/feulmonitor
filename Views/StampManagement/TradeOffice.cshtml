@@ -1,0 +1,37 @@
+@model GasStationSystem.ViewModels.StampManagementViewModel
+@{ ViewData["Title"]="Trade Office Stamp"; }
+<h2>Trade Office Stamp</h2><p class="text-muted">Only finalized controller decisions receive this independent Trade Office stamp. Approved and rejected responses preserve the configuration that was active when the decision was recorded.</p>
+<div class="d-flex align-items-start gap-3 mb-3"><img id="stampImagePreview" src="@Model.Stamp.ImageUrl" alt="Current Trade Office stamp" style="max-width:220px;max-height:160px;@(string.IsNullOrEmpty(Model.Stamp.ImageUrl)?"display:none":"")" /><span>PNG with transparency is recommended.</span></div>
+<form asp-action="SaveTradeOffice" method="post" enctype="multipart/form-data">@Html.AntiForgeryToken()
+    <div class="mb-3"><label class="form-label">Upload PNG, JPEG or WebP (max 5 MB)</label><input id="stampUpload" type="file" name="stampImage" accept="image/png,image/jpeg,image/webp" class="form-control" /></div>
+    <input type="hidden" name="widthPx" value="@Model.Stamp.WidthPx" /><input type="hidden" name="leftPercent" value="@Model.Stamp.LeftPercent" /><input type="hidden" name="topPercent" value="@Model.Stamp.TopPercent" /><div class="form-check mb-3"><input name="isActive" type="checkbox" value="true" checked="@Model.Stamp.IsActive" class="form-check-input" /><label class="form-check-label">Active Trade Office stamp</label></div>
+    <h4>Response layouts</h4><div class="row g-3"><partial name="_StampLayoutFields" model="Model.Layouts" /></div><button class="btn btn-primary mt-4">Save Trade Office stamp and layouts</button>
+</form>
+<script>
+(()=>{
+ const file=document.getElementById('stampUpload'), img=document.getElementById('stampImagePreview');
+ file?.addEventListener('change',()=>{const f=file.files?.[0];if(!f)return;img.src=URL.createObjectURL(f);img.style.display='block';document.querySelectorAll('.preview-stamp').forEach(e=>e.style.backgroundImage=`url('${img.src}')`);});
+ document.querySelectorAll('.stamp-layout-card').forEach(card=>{
+   const preview=card.querySelector('.stamp-preview'), placement=card.querySelector('.layout-placement');
+   const width=card.querySelector('.layout-width'), height=card.querySelector('input[name$=".HeightMm"]');
+   const spacing=card.querySelector('input[name$=".SpacingMm"]'), top=card.querySelector('input[name$=".MarginTopMm"]'), bottom=card.querySelector('input[name$=".MarginBottomMm"]');
+   const left=card.querySelector('input[name$=".MarginLeftMm"]'), right=card.querySelector('input[name$=".MarginRightMm"]');
+   const paperHeight=card.textContent.includes('— A5')?210:297, paperWidth=card.textContent.includes('— A5')?148:210, scale=150/paperHeight;
+   const update=()=>{
+     preview.dataset.placement=placement.value;
+     card.querySelectorAll('.preview-stamp').forEach(slot=>{
+       slot.style.backgroundImage=img?.getAttribute('src')?`url('${img.src}')`:'';
+       slot.style.width=`${Math.min(100,Number(width.value)/paperWidth*100)}%`;
+       slot.style.height=`${Math.max(8,Number(height.value)*scale)}px`;
+       const isTop=slot.classList.contains('preview-top');
+       slot.style.marginTop=`${Number(isTop?top.value:spacing.value||0)*scale}px`; slot.style.marginBottom=`${Number(isTop?spacing.value:bottom.value||0)*scale}px`;
+       slot.style.marginLeft=`${Number(left.value||0)*scale}px`; slot.style.marginRight=`${Number(right.value||0)*scale}px`;
+       slot.style.alignSelf='center';
+     });
+   };
+   [placement,width,height,spacing,top,bottom,left,right].forEach(el=>el?.addEventListener('input',update));
+   [placement,width,height,spacing,top,bottom,left,right].forEach(el=>el?.addEventListener('change',update));
+   update();
+ });
+})();
+</script>

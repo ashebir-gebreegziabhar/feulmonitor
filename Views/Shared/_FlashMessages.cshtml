@@ -1,0 +1,12 @@
+@* Server messages (TempData Success / Error) are handed to the central AppConfirm toast service
+   (wwwroot/js/confirm-dialog.js). The <noscript> alerts keep them visible without JavaScript. *@
+@if (TempData["Success"] is string flashSuccess)
+{
+    <div hidden data-flash-type="success" data-flash-message="@flashSuccess"></div>
+    <noscript><div class="alert alert-success">@flashSuccess</div></noscript>
+}
+@if (TempData["Error"] is string flashError)
+{
+    <div hidden data-flash-type="error" data-flash-message="@flashError"></div>
+    <noscript><div class="alert alert-danger">@flashError</div></noscript>
+}

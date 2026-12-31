@@ -1,0 +1,13 @@
+@model GasStationSystem.Models.ApplicationUser
+@{
+    ViewData["Title"] = "My Profile";
+}
+<h2>My Profile</h2>
+<dl class="row">
+    <dt class="col-sm-3">Full Name</dt>
+    <dd class="col-sm-9">@Model?.FullName</dd>
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model?.Email</dd>
+    <dt class="col-sm-3">Account Created</dt>
+    <dd class="col-sm-9">@Model?.CreatedAt.ToString("yyyy-MM-dd")</dd>
+</dl>

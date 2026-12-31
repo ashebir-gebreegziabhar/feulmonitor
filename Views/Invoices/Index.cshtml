@@ -1,0 +1,83 @@
+@model InvoiceFilterViewModel
+@{
+    ViewData["Title"] = "Billing History";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Billing History</h2>
+    <a asp-action="ExportExcel" asp-all-route-data="@GetRouteData()" class="btn btn-outline-primary btn-sm" data-confirm="generate" data-confirm-subject="the billing Excel report" data-confirm-message="Are you sure you want to generate {subject} using the current filters?" data-confirm-button="Yes, generate"><i class="bi bi-file-earmark-excel"></i> Export Excel</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-2">
+        <label class="form-label small">From</label>
+        <input type="date" name="From" class="form-control form-control-sm" value="@Model.From?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">To</label>
+        <input type="date" name="To" class="form-control form-control-sm" value="@Model.To?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Station</label>
+        <select name="StationId" class="form-select form-select-sm">
+            <option value="">All</option>
+            @foreach (var s in Model.Stations)
+            {
+                <option value="@s.Id" selected="@(Model.StationId == s.Id)">@s.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Plate</label>
+        <input type="text" name="PlateSearch" class="form-control form-control-sm" value="@Model.PlateSearch" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Customer</label>
+        <input type="text" name="CustomerSearch" class="form-control form-control-sm" value="@Model.CustomerSearch" />
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary btn-sm w-100">Search</button>
+    </div>
+</form>
+
+<p class="text-muted small">@Model.Results.Count result(s)</p>
+
+<table class="table table-striped table-sm">
+    <thead>
+        <tr><th>Invoice #</th><th>Date</th><th>Station</th><th>Plate</th><th>Customer</th><th>Service charge</th><th>Tax</th><th>Tax setting</th><th>Grand Total</th><th>Payment</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var inv in Model.Results)
+        {
+            <tr>
+                <td class="mono code-gold">@inv.InvoiceNumber</td>
+                <td>@inv.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@inv.FuelTransaction?.Station?.Name</td>
+                <td class="mono">@inv.FuelTransaction?.Vehicle?.PlateNumber</td>
+                <td>@inv.CustomerName</td>
+                <td>@inv.ServiceChargeAmount.ToString("N2")</td>
+                <td>@inv.TaxAmount.ToString("N2")</td>
+                <td>@(!inv.TaxEnabledSnapshot ? "disabled" : inv.TaxCalculationModeSnapshot == GasStationSystem.Models.TaxCalculationModes.Percentage ? $"{inv.TaxRatePercentSnapshot:0.0000}%" : $"{inv.TaxConfiguredValueSnapshot:0.0000}/L")</td>
+                <td class="fw-semibold">@inv.GrandTotal.ToString("C")</td>
+                <td>@(inv.PaymentMethodNameSnapshot ?? inv.PaymentMethod.ToString())</td>
+                <td>
+                    <a asp-action="Print" asp-route-id="@inv.Id" class="btn btn-sm btn-outline-primary">Reprint</a>
+                    <a asp-action="ExportPdf" asp-route-id="@inv.Id" class="btn btn-sm btn-outline-secondary" data-confirm="generate" data-confirm-subject="the invoice PDF" data-confirm-message="Are you sure you want to generate {subject}?" data-confirm-button="Yes, generate">PDF</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@functions {
+    public Dictionary<string, string?> GetRouteData()
+    {
+        return new Dictionary<string, string?>
+        {
+            ["From"] = Model.From?.ToString("yyyy-MM-dd"),
+            ["To"] = Model.To?.ToString("yyyy-MM-dd"),
+            ["StationId"] = Model.StationId?.ToString(),
+            ["PlateSearch"] = Model.PlateSearch,
+            ["CustomerSearch"] = Model.CustomerSearch
+        };
+    }
+}

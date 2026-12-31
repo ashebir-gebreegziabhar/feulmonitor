@@ -1,0 +1,14 @@
+@'
+.vs/
+.vscode/
+bin/
+obj/
+.git/
+.gitignore
+*.user
+*.suo
+*.log
+node_modules/
+.env
+.env.*
+'@ | Set-Content -Path ".dockerignore"

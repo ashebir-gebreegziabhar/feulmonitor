@@ -1,0 +1,61 @@
+@model List<Notification>
+@{
+    ViewData["Title"] = Localizer["Nav_Notifications"];
+    var unreadOnly = ViewBag.UnreadOnly as bool? ?? false;
+
+    (string Icon, string Tone) Style(NotificationType type) => type switch
+    {
+        NotificationType.OverrideApproved => ("bi-check-circle-fill", "green"),
+        NotificationType.OverrideRejected => ("bi-x-circle-fill", "red"),
+        NotificationType.OverrideRequested => ("bi-key-fill", "orange"),
+        NotificationType.LowFuelWarning => ("bi-exclamation-triangle-fill", "yellow"),
+        NotificationType.FuelDeliveryAlert => ("bi-truck", "indigo"),
+        NotificationType.NewUser => ("bi-person-plus-fill", "purple"),
+        _ => ("bi-bell-fill", "indigo")
+    };
+
+    string? LinkFor(NotificationType type) => type switch
+    {
+        NotificationType.OverrideApproved or NotificationType.OverrideRejected => User.IsInRole(Roles.TradeOfficeController) ? Url.Action("MyRequests", "Override") : null,
+        NotificationType.OverrideRequested => User.IsInRole(Roles.SuperAdministrator) ? Url.Action("Pending", "Override") : null,
+        _ => null
+    };
+}
+<div class="page-header">
+    <div><h1 class="h3 mb-1">Notifications</h1><p class="mb-0">Decisions on your override requests and other alerts addressed to you.</p></div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn @(unreadOnly ? "btn-outline-secondary" : "btn-primary")" asp-action="Index">All</a>
+        <a class="btn @(unreadOnly ? "btn-primary" : "btn-outline-secondary")" asp-action="Index" asp-route-unreadOnly="true">Unread</a>
+        @if (Model.Any(n => !n.IsRead))
+        {
+            <form asp-action="MarkAllRead" method="post" class="m-0">@Html.AntiForgeryToken()<button class="btn btn-outline-primary"><i class="bi bi-check2-all me-1"></i>Mark all as read</button></form>
+        }
+    </div>
+</div>
+
+<div class="card">
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><i class="bi bi-bell-slash"></i>@(unreadOnly ? "No unread notifications." : "You have no notifications yet.")</div>
+    }
+    else
+    {
+        foreach (var n in Model)
+        {
+            var style = Style(n.Type);
+            var link = LinkFor(n.Type);
+            <div class="notification-item @(n.IsRead ? "" : "unread")">
+                <div class="notification-icon pc-stat-icon @style.Tone"><i class="bi @style.Icon"></i></div>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="@(n.IsRead ? "" : "fw-semibold") text-break">@n.Message</div>
+                    <div class="small text-muted mt-1">@n.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</div>
+                    @if (link is not null) { <a class="small" href="@link">Open requests</a> }
+                </div>
+                @if (!n.IsRead)
+                {
+                    <form asp-action="MarkRead" method="post" class="m-0">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@n.Id" /><button class="btn btn-sm btn-outline-secondary" title="Mark as read"><i class="bi bi-check2"></i></button></form>
+                }
+            </div>
+        }
+    }
+</div>

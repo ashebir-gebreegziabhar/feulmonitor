@@ -1,0 +1,217 @@
+@using System.Text
+@using GasStationSystem.Navigation
+@inject GasStationSystem.Data.ApplicationDbContext Db
+@inject Microsoft.AspNetCore.Identity.UserManager<GasStationSystem.Models.ApplicationUser> UserManager
+@{
+    var controllerName = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var actionName = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    int pendingOverrides = 0;
+    int unreadNotifications = 0;
+    string roleLabel = "Guest";
+    string roleTag = "GUEST";
+    List<NavItem> visibleMenu = new();
+
+    var currentCultureFeature = Context.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
+    var currentCulture = currentCultureFeature?.RequestCulture.UICulture.TwoLetterISOLanguageName ?? "en";
+
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        if (User.IsInRole(Roles.SuperAdministrator)) pendingOverrides = await Db.OverrideRequests.CountAsync(r => r.Status == OverrideStatus.Pending);
+        visibleMenu = MenuBuilder.FilterVisible(MenuBuilder.BuildFullTree(), User);
+        var currentUserId = UserManager.GetUserId(User);
+        if (currentUserId is not null) unreadNotifications = await Db.Notifications.CountAsync(n => n.TargetUserId == currentUserId && !n.IsRead);
+
+        if (User.IsInRole(Roles.SuperAdministrator)) { roleLabel = "Super Admin"; roleTag = "SUPERADMIN"; }
+        else if (User.IsInRole(Roles.TradeOfficeController)) { roleLabel = "Trade Office Controller"; roleTag = "TRADE OFFICE"; }
+        else if (User.IsInRole(Roles.Operator)) { roleLabel = "Station Operator"; roleTag = "STATION OPERATOR"; }
+        else if (User.IsInRole(Roles.Auditor)) { roleLabel = "Auditor"; roleTag = "AUDITOR"; }
+    }
+}
+<!DOCTYPE html>
+<html lang="@currentCulture" dir="ltr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @Localizer["Brand_Name"]</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/typography.css" />
+    <link rel="stylesheet" href="~/css/confirm-dialog.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+            <aside class="app-sidebar" id="appSidebar" aria-label="Main navigation">
+                <div class="brand">
+                    <div class="brand-icon"><i class="bi bi-fuel-pump-fill"></i></div>
+                    <div class="brand-text">
+                        <div class="brand-title">@Localizer["Brand_Name"]</div>
+                        <div class="brand-subtitle">@Localizer["Brand_Subtitle"]</div>
+                    </div>
+                </div>
+
+                <a class="sidebar-identity" asp-controller="Account" asp-action="Profile" aria-label="Signed-in user profile">
+                    <div class="sidebar-identity-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></div>
+                    <div class="sidebar-identity-copy">
+                        <div class="sidebar-identity-name">@(User.Identity?.Name ?? "")</div>
+                        <div class="sidebar-identity-role">@roleLabel</div>
+                    </div>
+                </a>
+
+                <nav class="side-scroll">
+                    @Html.Raw(RenderNav(visibleMenu, controllerName, actionName, pendingOverrides))
+                </nav>
+            </aside>
+        }
+
+        <div class="app-main">
+            <header class="app-topbar">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Toggle navigation" aria-controls="appSidebar" aria-expanded="false">
+                        <i class="bi bi-list"></i>
+                    </button>
+                }
+                <div class="topbar-title">@ViewData["Title"]</div>
+
+                <div class="topbar-actions">
+                    <div class="dropdown lang-switch">
+                        <button class="dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-label="Language">
+                            <i class="bi bi-translate"></i> <span>@(currentCulture == "am" ? "አማርኛ" : "English")</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <form asp-controller="Language" asp-action="SetLanguage" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="culture" value="en-US" />
+                                    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                    <button type="submit" class="dropdown-item">English</button>
+                                </form>
+                            </li>
+                            <li>
+                                <form asp-controller="Language" asp-action="SetLanguage" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="culture" value="am" />
+                                    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                    <button type="submit" class="dropdown-item">አማርኛ (Amharic)</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        @if (User.IsInRole(Roles.SuperAdministrator))
+                        {
+                            <a asp-controller="Override" asp-action="Pending" class="icon-btn" title="@Localizer["Nav_OverrideApprovals"]" aria-label="@Localizer["Nav_OverrideApprovals"]">
+                                <i class="bi bi-key-fill"></i>
+                                @if (pendingOverrides > 0)
+                                {
+                                    <span class="icon-btn-badge">@pendingOverrides</span>
+                                }
+                            </a>
+                        }
+                        <a asp-controller="Notifications" asp-action="Index" class="icon-btn" title="@Localizer["Nav_Notifications"]" aria-label="@Localizer["Nav_Notifications"]">
+                            <i class="bi bi-bell-fill"></i>
+                            @if (unreadNotifications > 0)
+                            {
+                                <span class="icon-btn-badge" id="notificationUnreadBadge">@(unreadNotifications > 99 ? "99+" : unreadNotifications.ToString())</span>
+                            }
+                        </a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger signout-btn"><i class="bi bi-box-arrow-right"></i> <span>@Localizer["User_Logout"]</span></button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right"></i> @Localizer["User_Login"]</a>
+                    }
+                </div>
+            </header>
+
+            <div class="app-content">
+                <partial name="_FlashMessages" />
+
+                @RenderBody()
+            </div>
+
+            <footer class="app-footer">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <span>ASP.NET Core 8.0 MVC &amp; Entity Framework Core (PostgreSQL) &copy; @DateTime.Now.Year</span>
+                    <span><i class="bi bi-shield-check text-success"></i> @Localizer["Footer_Engine"]</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="~/js/confirm-dialog.js" asp-append-version="true"></script>
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+@functions {
+    private int _navSeq = 0;
+
+    // Recursively renders the sidebar tree. Because it walks GasStationSystem.Navigation.NavItem
+    // (plain data, no depth limit) rather than hand-written markup, adding a 3rd or 4th
+    // nesting level later needs zero changes here — MenuBuilder is the only thing that grows.
+    private string RenderNav(List<NavItem> items, string currentController, string currentAction, int pendingOverridesCount, int depth = 0)
+    {
+        var sb = new StringBuilder();
+        sb.Append("<ul class=\"side-nav").Append(depth > 0 ? " side-nav-sub" : "").Append("\">");
+
+        foreach (var item in items)
+        {
+            var label = System.Net.WebUtility.HtmlEncode(Localizer[item.LabelKey].Value);
+            var tone = depth == 0 ? " tone-" + item.Tone : "";
+
+            if (item.IsLeaf)
+            {
+                var isActive = MenuBuilder.IsActive(item, currentController, currentAction);
+                var url = Url.Action(item.Action, item.Controller);
+                sb.Append("<li><a class=\"side-link").Append(depth == 0 ? " side-top" : "").Append(tone).Append(isActive ? " active" : "")
+                  .Append("\" href=\"").Append(url).Append("\"").Append(isActive ? " aria-current=\"page\"" : "").Append(">")
+                  .Append("<i class=\"bi ").Append(item.Icon).Append("\"></i><span>").Append(label).Append("</span>");
+
+                if (item.Controller == "Override" && item.Action == "Pending" && pendingOverridesCount > 0)
+                {
+                    sb.Append("<span class=\"side-badge\">").Append(pendingOverridesCount).Append("</span>");
+                }
+
+                sb.Append("</a></li>");
+            }
+            else
+            {
+                var groupId = "navGroup" + (_navSeq++);
+                var isActiveGroup = MenuBuilder.ContainsActive(item, currentController, currentAction);
+
+                sb.Append("<li class=\"side-group\">")
+                  .Append("<button type=\"button\" class=\"side-group-toggle").Append(tone).Append(isActiveGroup ? " active" : "")
+                  .Append("\" data-bs-toggle=\"collapse\" data-bs-target=\"#").Append(groupId)
+                  .Append("\" aria-expanded=\"").Append(isActiveGroup ? "true" : "false").Append("\" aria-controls=\"").Append(groupId).Append("\">")
+                  .Append("<i class=\"bi ").Append(item.Icon).Append("\"></i><span>").Append(label)
+                  .Append("</span><i class=\"bi bi-chevron-left side-chevron\"></i></button>")
+                  .Append("<div class=\"collapse").Append(isActiveGroup ? " show" : "").Append("\" id=\"").Append(groupId).Append("\">")
+                  .Append(RenderNav(item.Children, currentController, currentAction, pendingOverridesCount, depth + 1))
+                  .Append("</div></li>");
+            }
+        }
+
+        sb.Append("</ul>");
+        return sb.ToString();
+    }
+}

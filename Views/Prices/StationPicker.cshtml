@@ -1,0 +1,18 @@
+@model List<Station>
+@{
+    ViewData["Title"] = "Fuel Prices";
+}
+<h2>Fuel Prices — Select a Station</h2>
+<div class="row g-3">
+    @foreach (var s in Model)
+    {
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">@s.Name</h5>
+                    <a asp-action="Station" asp-route-stationId="@s.Id" class="btn btn-sm btn-outline-primary">Manage Prices</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

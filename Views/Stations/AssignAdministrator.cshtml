@@ -1,0 +1,22 @@
+@model Station
+@{
+    ViewData["Title"] = "Assign Station Operatoristrator";
+    var admins = (List<ApplicationUser>)ViewBag.StationAdmins;
+}
+<h2>Assign Station Operatoristrator — @Model.Name</h2>
+<p class="text-muted">Only users with the Station Operatoristrator role are listed. Assigning a user here also scopes their dashboard/reports/vehicle visibility to this station.</p>
+
+<form asp-action="AssignAdministrator" asp-route-id="@Model.Id" method="post" class="col-md-6">
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        <label class="form-label">Station Operatoristrator</label>
+        <select name="managerUserId" class="form-select">
+            <option value="">-- Unassigned --</option>
+            @foreach (var admin in admins)
+            {
+                <option value="@admin.Id" selected="@(Model.ManagerUserId == admin.Id)">@admin.FullName (@admin.Email)</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Assignment</button>
+</form>

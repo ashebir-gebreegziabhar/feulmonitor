@@ -1,0 +1,48 @@
+@model List<OverrideReviewViewModel>
+@{
+    ViewData["Title"] = "Pending Override Requests";
+}
+<div class="page-header"><div><h1 class="h3 mb-1">Pending Override Requests</h1><p class="mb-0">Super Admin review queue. Approval and rejection remain exclusive to Super Administrators.</p></div></div>
+@if (!Model.Any())
+{
+    <div class="card"><div class="empty-state"><i class="bi bi-check2-circle text-success"></i>No pending override requests.</div></div>
+}
+@foreach (var r in Model)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div><h2 class="h5 mb-1 mono">@r.RequestReferenceNumber · @r.PlateNumber</h2><div class="text-muted">@r.StationName · Submitted @((r.RequestedAt).ToString("yyyy-MM-dd HH:mm")) UTC</div></div>
+                <span class="badge text-bg-warning align-self-start">Pending Approval</span>
+            </div>
+            <div class="row mt-3 g-3">
+                <div class="col-md-6"><p class="mb-1"><strong>Requested by:</strong> @r.RequestedByName</p><p class="mb-1"><strong>Vehicle category:</strong> @r.CategoryName</p><p class="mb-1"><strong>Requested quantity:</strong> @r.RequestedQuantity.ToString("N2") L</p><p class="mb-1"><strong>Last refill:</strong> @(r.LastRefillDate == default ? "None on record" : r.LastRefillDate.ToString("yyyy-MM-dd HH:mm") + " UTC")</p><p class="mb-1"><strong>Restriction window:</strong> @r.RestrictionStartedAt?.ToString("yyyy-MM-dd HH:mm") UTC – @r.RestrictionEndsAt?.ToString("yyyy-MM-dd HH:mm") UTC</p></div>
+                <div class="col-md-6"><p class="mb-1"><strong>Reason:</strong> @r.Reason</p><p class="mb-1"><strong>Detailed justification:</strong></p><p class="border rounded p-2 bg-light">@r.DetailedJustification</p>
+                    @if (r.Attachments.Any())
+                    {
+                        <p class="mb-1"><strong>Supporting documents:</strong></p>
+                        <ul class="mb-0">@foreach (var attachment in r.Attachments){<li><a asp-action="DownloadAttachment" asp-route-id="@attachment.Id">@attachment.OriginalFileName</a> <small class="text-muted">(@((attachment.FileSizeBytes / 1024d).ToString("N0")) KB)</small></li>}</ul>
+                    }
+                </div>
+            </div>
+            <details class="mb-2"><summary>Recent refueling history</summary><ul class="mt-2">@foreach (var item in r.RecentRefuelingHistory){<li>@item</li>}</ul></details>
+            <a asp-action="PrintRequest" asp-route-id="@r.OverrideRequestId" class="btn btn-sm btn-outline-secondary">Preview request document</a>
+            <div class="row g-2 mt-2">
+                <div class="col-lg-6">
+                    <form asp-action="Approve" method="post" class="d-flex gap-2" data-confirm-subject="request @r.RequestReferenceNumber (@r.PlateNumber)">
+                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.OverrideRequestId" />
+                        <input type="text" name="reviewNotes" class="form-control" placeholder="Approval remarks (required)" required minlength="3" maxlength="500" />
+                        <button type="submit" class="btn btn-success flex-shrink-0">Approve</button>
+                    </form>
+                </div>
+                <div class="col-lg-6">
+                    <form asp-action="Reject" method="post" class="d-flex gap-2" data-confirm-subject="request @r.RequestReferenceNumber (@r.PlateNumber)">
+                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.OverrideRequestId" />
+                        <input type="text" name="reviewNotes" class="form-control" placeholder="Rejection remarks (required)" required minlength="3" maxlength="500" />
+                        <button type="submit" class="btn btn-danger flex-shrink-0">Reject</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
